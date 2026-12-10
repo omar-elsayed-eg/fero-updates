@@ -1,8 +1,8 @@
 {
-  "version_code": 322,
-  "version_name": "0.14.78",
-  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/322/fero-customers-322.apk",
-  "sha256": "f91e2094ef6a6f48518f33338fe2bd94da69a8041008cb901e9720f2b735a88e",
-  "size_bytes": 23464546,
-  "notes": "تحديث 0.14.78: التحويل بقى يرفض نفس المخزن على الجهتين، وزرار عكس الاتجاه مابيشتغلش قبل ما تختار الجهة التانية، وأسماء المخازن بتتطابق مهما اختلف شكل الحروف."
+  "version_code": 323,
+  "version_name": "0.14.79",
+  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/323/fero-customers-323.apk",
+  "sha256": "34bbeb81f304abcde6bc373cc4f0079fb4f9e555cc314e603127586ccd4535d3",
+  "size_bytes": 23466554,
+  "notes": "تحديث 0.14.79: المرتجع الآجل بيرجّع مبلغه هو بس مش رصيد العميل كله، والكاشير بيرفض سطر من غير سعر أو كمية وفاتورة إجماليها غلط، والجرد بيتقارن بمخزون نفس المخزن، ومرتجع المورد بقى محتاج صلاحية المرتجع، والحساب بقى بالقرش."
 }
