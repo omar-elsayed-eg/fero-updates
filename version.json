@@ -1,1 +1,8 @@
-{"version_code":319,"version_name":"0.14.75","apk_url":"https://github.com/omar-elsayed-eg/fero-updates/releases/download/319/fero-customers-319.apk","sha256":"1e728302bda6d82a1b321cfa183d6256ba68395722a3910143572a3cfb34e925","size_bytes":23443942,"notes":"تحديث 0.14.75: المحادثة بتتحفظ كل مرة تفتح، سجل التشغيل، إعدادات المالك بتوصل لموبايلات الموظفين، أرصدة الرف جنب الإجمالي، وكارت الرئيسية بيفرّق المتاح عن اللي خلص."}
+{
+  "version_code": 320,
+  "version_name": "0.14.76",
+  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/320/fero-customers-320.apk",
+  "sha256": "3d2973ca7f3965b6d59e4b0beb7b276e3e261aac934772578d780b349869ff20",
+  "size_bytes": 23450666,
+  "notes": "تحديث 0.14.76: الكبسولة بقت جوه الشاشة، وزرار «رجّع الكبسولة لمكانها» في المزيد."
+}
