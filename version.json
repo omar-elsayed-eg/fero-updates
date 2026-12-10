@@ -1,8 +1,1 @@
-{
-  "version_code": 326,
-  "version_name": "0.14.82",
-  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/326/fero-customers-326.apk",
-  "sha256": "706924334d7fde8d8d6fa96928728724034acd308ba5a92ccc14c2df2f6e370a",
-  "size_bytes": 23496420,
-  "notes": "تحديث 0.14.82: مسح الباركود في شاشة البيع بقى يضيف الصنف المطابق تلقائيًا."
-}
+{"version_code":328,"version_name":"0.14.83","apk_url":"https://github.com/omar-elsayed-eg/fero-updates/releases/download/328/fero-customers-328.apk","sha256":"b4c1e6b6c25908d6473521a2fde3f41fa2c060d978e70af6bc112e6c5ba89051","size_bytes":23508967,"notes":"إصلاحات في المخزن والصلاحيات، وسرعة أعلى في الجرد والتقارير، وتحسينات في شات المساعد."}
