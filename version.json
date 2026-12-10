@@ -1,8 +1,8 @@
 {
-  "version_code": 323,
-  "version_name": "0.14.79",
-  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/323/fero-customers-323.apk",
-  "sha256": "34bbeb81f304abcde6bc373cc4f0079fb4f9e555cc314e603127586ccd4535d3",
-  "size_bytes": 23466554,
-  "notes": "تحديث 0.14.79: المرتجع الآجل بيرجّع مبلغه هو بس مش رصيد العميل كله، والكاشير بيرفض سطر من غير سعر أو كمية وفاتورة إجماليها غلط، والجرد بيتقارن بمخزون نفس المخزن، ومرتجع المورد بقى محتاج صلاحية المرتجع، والحساب بقى بالقرش."
+  "version_code": 324,
+  "version_name": "0.14.80",
+  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/324/fero-customers-324.apk",
+  "sha256": "ef8a6af37f2f6c699af9690bc7c53d390d6a06b9c1c1078a1e1c8a83b6eae55f",
+  "size_bytes": 23475018,
+  "notes": "تحديث 0.14.80: كشف حساب العميل بقى بيقف على تاريخه والمرتجعات اللي بعده مابتبانش فيه، وأرشفة الصنف بتطلّع الكمية من كل مخزن لوحده، والمرتجع مابيتحسبش مرتين في الدرج لو جاي من تليفون تاني، وحساب مرتجع المورد اتظبط، وآخر لحظة في الشهر مابقتش تتحسب في شهرين."
 }
