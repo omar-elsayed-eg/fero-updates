@@ -1,8 +1,8 @@
 {
-  "version_code": 324,
-  "version_name": "0.14.80",
-  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/324/fero-customers-324.apk",
-  "sha256": "ef8a6af37f2f6c699af9690bc7c53d390d6a06b9c1c1078a1e1c8a83b6eae55f",
-  "size_bytes": 23475018,
-  "notes": "تحديث 0.14.80: كشف حساب العميل بقى بيقف على تاريخه والمرتجعات اللي بعده مابتبانش فيه، وأرشفة الصنف بتطلّع الكمية من كل مخزن لوحده، والمرتجع مابيتحسبش مرتين في الدرج لو جاي من تليفون تاني، وحساب مرتجع المورد اتظبط، وآخر لحظة في الشهر مابقتش تتحسب في شهرين."
+  "version_code": 326,
+  "version_name": "0.14.82",
+  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/326/fero-customers-326.apk",
+  "sha256": "706924334d7fde8d8d6fa96928728724034acd308ba5a92ccc14c2df2f6e370a",
+  "size_bytes": 23496420,
+  "notes": "تحديث 0.14.82: مسح الباركود في شاشة البيع بقى يضيف الصنف المطابق تلقائيًا."
 }
