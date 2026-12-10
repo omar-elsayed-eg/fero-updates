@@ -1,8 +1,8 @@
 {
-  "version_code": 320,
-  "version_name": "0.14.76",
-  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/320/fero-customers-320.apk",
-  "sha256": "3d2973ca7f3965b6d59e4b0beb7b276e3e261aac934772578d780b349869ff20",
-  "size_bytes": 23450666,
-  "notes": "تحديث 0.14.76: الكبسولة بقت جوه الشاشة، وزرار «رجّع الكبسولة لمكانها» في المزيد."
+  "version_code": 321,
+  "version_name": "0.14.77",
+  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/321/fero-customers-321.apk",
+  "sha256": "d03d92f0bbc70bbd255731959489e6282432474a5d29d78f3928cee1c4e8f572",
+  "size_bytes": 23463518,
+  "notes": "تحديث 0.14.77: شاشة التحويل بتوريك مخزون كل مخزن وتختار منه، وفيه عكس الاتجاه، وكارت الاستخدام بقى يتشارك."
 }
