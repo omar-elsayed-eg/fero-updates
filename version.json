@@ -1,8 +1,1 @@
-{
-  "version_code": 347,
-  "version_name": "0.15.02",
-  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/347/fero-customers-347.apk",
-  "sha256": "13a577c8cf254bfaa8fc4d7c075bb38e1d19a6bbb6c14d2f3d5ca1beb62007e4",
-  "size_bytes": 23683896,
-  "notes": "عمود set_to بيتعمل على كل فتحة (السبب اللي كان بيوقف المخزون)، وزرارين المزامنة في الرئيسية، والخروج اللي مابقاش يحبس تليفون مرفوض."
-}
+{"version_code":348,"version_name":"0.15.03","apk_url":"https://github.com/omar-elsayed-eg/fero-updates/releases/download/348/fero-customers-348.apk","sha256":"9aa34e808ca1fc76ea1a22a86e041a92c32a642f51be8c6923b12b2698ba3061","size_bytes":23680090,"notes":"مفتاح المرتجع بقى باسم سطر البيع مش برقمه على التليفون، فمرتجع التليفون التاني مابقاش يتلغي بدل مرتجع التليفون ده."}
