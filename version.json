@@ -1,1 +1,8 @@
-{"version_code":339,"version_name":"0.14.94","apk_url":"https://github.com/omar-elsayed-eg/fero-updates/releases/download/339/fero-customers-339.apk","sha256":"48840c0eac0054347a5dea7ca609c0f0ba2428fe9d66d9078b6290c5fbefead4","size_bytes":23644384,"notes":"عمود set_to بيتعمل على كل فتحة (السبب اللي كان بيوقف المخزون)، وزرارين المزامنة في الرئيسية، والخروج اللي مابقاش يحبس تليفون مرفوض."}
+{
+  "version_code": 340,
+  "version_name": "0.14.95",
+  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/340/fero-customers-340.apk",
+  "sha256": "3e3ee762ce56806ac0ffc3d4ab4c436e6d6a2c99d0d95a1c3ec57a8a12eb1baa",
+  "size_bytes": 23680196,
+  "notes": "عمود set_to بيتعمل على كل فتحة (السبب اللي كان بيوقف المخزون)، وزرارين المزامنة في الرئيسية، والخروج اللي مابقاش يحبس تليفون مرفوض."
+}
