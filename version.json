@@ -1,8 +1,8 @@
 {
-  "version_code": 342,
-  "version_name": "0.14.97",
-  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/342/fero-customers-342.apk",
-  "sha256": "596d244f9e1e13d9ec492ce9f9870a285bc168c483fadbd89158becbff2045d5",
-  "size_bytes": 23681280,
+  "version_code": 343,
+  "version_name": "0.14.98",
+  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/343/fero-customers-343.apk",
+  "sha256": "40f1344cf1cfcb7da0482ddf045edfc5391b25ed30d874200e4913a0448c897c",
+  "size_bytes": 23681520,
   "notes": "عمود set_to بيتعمل على كل فتحة (السبب اللي كان بيوقف المخزون)، وزرارين المزامنة في الرئيسية، والخروج اللي مابقاش يحبس تليفون مرفوض."
 }
