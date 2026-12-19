@@ -1,12 +1,1 @@
-{
-  "version_code": 558,
-  "version_name": "0.18.3",
-  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/558/fero-customers-558.apk",
-  "size_bytes": 22516443,
-  "sha256": "647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5",
-  "notes": "إصلاح أزرار الحفظ في 13 ديالوج، كرش الإعدادات، كرش المخزون، زرار الصنف الجديد، وتسريع فواتير الشراء.",
-  "dev_version_code": 589,
-  "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/589/fero-dev-589.apk",
-  "dev_sha256": "2da856af615db8ac2d8ad7948b9dbd83cf96a4467d2268699eab8b1f1f326d85",
-  "dev_size_bytes": 22587733
-}
+{"version_code":558,"version_name":"0.18.3","apk_url":"https://github.com/omar-elsayed-eg/fero-updates/releases/download/558/fero-customers-558.apk","size_bytes":22516443,"sha256":"647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5","notes":"إصلاح أزرار الحفظ في 13 ديالوج، كرش الإعدادات، كرش المخزون، زرار الصنف الجديد، وتسريع فواتير الشراء.","dev_version_code":590,"dev_version_name":"0.18.35","dev_url":"https://github.com/omar-elsayed-eg/fero-updates/releases/download/590/fero-dev-590.apk","dev_sha256":"ecaf1f7d7a34e9af09cdd98e7a2be9e2a2eb41c5dd96220591f15affeb619d71","dev_size_bytes":16570709}
