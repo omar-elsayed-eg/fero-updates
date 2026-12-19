@@ -5,8 +5,8 @@
   "size_bytes": 22516443,
   "sha256": "647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5",
   "notes": "إصلاح أزرار الحفظ في 13 ديالوج، كرش الإعدادات، كرش المخزون، زرار الصنف الجديد، وتسريع فواتير الشراء.",
-  "dev_version_code": 583,
-  "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/583/fero-dev-583.apk",
-  "dev_sha256": "11990f8c9d26226af812083052ca9bc51cc8c5b2f8a4e12fdd1f1d01ba6a6edf",
+  "dev_version_code": 584,
+  "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/584/fero-dev-584.apk",
+  "dev_sha256": "ffffa33599a7142bb83db9e985dbd3ca778cdffd79015e83d78b70de397e0bd7",
   "dev_size_bytes": 22587733
 }
