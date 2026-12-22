@@ -10,11 +10,15 @@
 
 <header id="top">
   <div class="brand">
-    <img id="logo" alt="" hidden>
-    <div>
+    <span class="mark" aria-hidden="true">فيرو</span>
+    <div class="names">
       <h1 id="shopName">…</h1>
-      <p id="shopNote" class="muted" hidden></p>
+      <p id="shopNote" class="sub" hidden></p>
     </div>
+    <img id="logo" alt="" hidden>
+  </div>
+  <div class="searchWrap">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على صنف…">
   </div>
 </header>
 
@@ -98,7 +102,9 @@
 
 <nav id="bar" hidden>
   <button id="openCart" class="cartBtn">
-    <span>السلة</span><span id="cartCount" class="badge">0</span>
+    <span class="cartLabel">السلة</span>
+    <span id="cartCount" class="badge">0</span>
+    <span id="cartTotal" class="cartTotal">0 ج.م</span>
   </button>
 </nav>
 
