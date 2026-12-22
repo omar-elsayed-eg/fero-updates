@@ -107,19 +107,29 @@
     return p;
   }
 
-  function say(text, retry) {
+  /* (626) كل نداء بيقول هو بيعرض إيه بالظبط: النقطة بتلف وقت التحميل بس. أول نسخة كانت
+     بتعرض السبينر مع أي رسالة نهائية (retry=false)، فالصفحة كانت تفضل تلف على «المحل لسه
+     محطش أصناف» للأبد. */
+  var settled = false;
+
+  function say(text, retry, spin) {
     $('state').hidden = false;
     $('grid').hidden = true;
     $('bar').hidden = true;
-    $('state').querySelector('.spinner').hidden = !retry ? false : true;
+    $('state').querySelector('.spinner').hidden = !spin;
     $('stateText').textContent = text;
     $('stateRetry').hidden = !retry;
+    settled = !spin;
   }
 
   function start() {
     var slug = slugFromPath();
     if (!slug) { say('المتجر مش موجود. اتأكد من اللينك.', false); return; }
-    say('لحظة…', false);
+    say('لحظة…', false, true);
+    /* (626) حارس: أي مسار ما وصلش لقرار (شبكة ساقعة، رد مش متوقع) بيقفل السبينر برسالة. */
+    setTimeout(function () {
+      if (!settled) say('مش قادر أوصل للمحل دلوقتي.', true);
+    }, 12000);
     getDoc('slugs/' + slug).then(function (row) {
       if (!row || !row.shop) throw new Error('NOSHOP');
       state.shop = row.shop;
@@ -134,8 +144,8 @@
       if (profile.note) { $('shopNote').textContent = profile.note; $('shopNote').hidden = false; }
       return listDocs('storefronts/' + state.shop + '/products');
     }).then(function (rows) {
-      if (!rows) return;
-      state.products = rows.filter(function (p) { return p.active !== false && p.price != null; })
+      /* (626) رد فاضي أو null معناه «مفيش أصناف»، مش «استنى»: السبينر يقف والرسالة تظهر. */
+      state.products = (rows || []).filter(function (p) { return p.active !== false && p.price != null; })
         .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
       if (!state.products.length) { say('المحل لسه محطّش أصناف على الصفحة.', false); return; }
       $('state').hidden = true;
