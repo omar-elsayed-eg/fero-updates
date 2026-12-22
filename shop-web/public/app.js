@@ -138,8 +138,11 @@
       if (!profile) throw new Error('NOPROFILE');
       state.profile = profile;
       if (profile.on === false) { say('المتجر مقفول دلوقتي. جرّب بعدين.', false); return; }
-      document.title = (profile.name || 'Fero Shop');
-      $('shopName').textContent = profile.name || 'المحل';
+      // (626) اسم المحل بس. رقم المحل (shopXXXX) مش بيتعرض للزبون أبداً.
+      var shopLabel = profile.name || 'المحل';
+      if (/^shop[0-9a-z]{6,}$/i.test(shopLabel)) shopLabel = 'المحل';
+      document.title = shopLabel + ' · Fero Shop';
+      $('shopName').textContent = shopLabel;
       if (profile.logo) { $('logo').src = profile.logo; $('logo').hidden = false; }
       if (profile.note) { $('shopNote').textContent = profile.note; $('shopNote').hidden = false; }
       return listDocs('storefronts/' + state.shop + '/products');
@@ -161,18 +164,46 @@
     });
   }
 
+  function ini(name) {
+    var s = String(name || '?').trim();
+    return (s.charAt(0) || '?').toUpperCase();
+  }
+
   function renderGrid() {
     var g = $('grid');
     g.innerHTML = '';
-    state.products.forEach(function (p) {
+    g.className = 'grid';
+    var q = ($('q') && $('q').value || '').trim().toLowerCase();
+    var list = state.products.filter(function (p) {
+      return !q || String(p.name || '').toLowerCase().indexOf(q) >= 0;
+    });
+    // (626) صنف واحد أو اتنين مش بيبوا شكلهم مكسور: عمود واحد في النص بدل خانتين فاضيين.
+    if (list.length === 1) g.className = 'grid single';
+    if (!list.length) {
+      var none = document.createElement('p');
+      none.className = 'muted';
+      none.style.gridColumn = '1 / -1';
+      none.style.textAlign = 'center';
+      none.textContent = q ? 'مفيش صنف بالاسم ده.' : 'المحل لسه محطّش أصناف على الصفحة.';
+      g.appendChild(none);
+      return;
+    }
+    list.forEach(function (p) {
       var c = document.createElement('article');
       c.className = 'card';
-      var img = document.createElement('img');
-      img.className = 'ph';
-      img.loading = 'lazy';
-      img.alt = p.name || '';
-      if (p.photo) img.src = p.photo;
-      c.appendChild(img);
+      // (626) صورة المنتج لو موجودة، ولو مفيش صورة بيتحط مربع فيه أول حرف — مش أيقونة صورة مكسورة.
+      var thumb = document.createElement('div');
+      thumb.className = 'thumb';
+      if (p.photo) {
+        var img = document.createElement('img');
+        img.loading = 'lazy'; img.alt = p.name || '';
+        img.onerror = function () { thumb.innerHTML = '<span class="ini">' + ini(p.name) + '</span>'; };
+        img.src = p.photo;
+        thumb.appendChild(img);
+      } else {
+        thumb.innerHTML = '<span class="ini">' + ini(p.name) + '</span>';
+      }
+      c.appendChild(thumb);
       var b = document.createElement('div');
       b.className = 'body';
       var n = document.createElement('p'); n.className = 'nm'; n.textContent = p.name || 'صنف';
@@ -239,6 +270,8 @@
   function paintCart() {
     var n = state.cart.reduce(function (s, l) { return s + l.qty; }, 0);
     $('cartCount').textContent = n;
+    var barTotal = $('cartTotal');
+    if (barTotal) barTotal.textContent = egp(state.cart.reduce(function (s, l) { return s + l.price * l.qty; }, 0));
     var sub = state.cart.reduce(function (s, l) { return s + l.price * l.qty; }, 0);
     $('cartSubtotal').textContent = egp(sub);
     var box = $('cartLines');
@@ -367,6 +400,9 @@
 
   function wire() {
     $('stateRetry').addEventListener('click', start);
+    if ($('q')) $('q').addEventListener('input', function () {
+      if (state.products && state.products.length) renderGrid();
+    });
     $('qtyMinus').addEventListener('click', function () { state.qty = Math.max(1, state.qty - 1); $('qty').textContent = state.qty; });
     $('qtyPlus').addEventListener('click', function () { state.qty = Math.min(99, state.qty + 1); $('qty').textContent = state.qty; });
     $('addToCart').addEventListener('click', addToCart);
