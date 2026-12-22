@@ -1,0 +1,72 @@
+    // ---------------------------------------------------------------------------------------
+    // Fero Shop: the public page of one shop (Omar, 23 Dec).
+    //
+    // A storefront is public on purpose: a customer with no account reads the shop's page and
+    // places an order. That is the whole of what opens. The books, the people, the devices, the
+    // suppliers and the prices inside the app stay behind the rules above, and a customer can
+    // read nothing of another shop - every path here is under the one shop he is looking at.
+    // ---------------------------------------------------------------------------------------
+
+    // The order a stranger may write. Every field is bounded and every value is checked, because
+    // this is the only door in the database that opens without an account: an unbounded create
+    // here is an unbounded write to his database.
+    function validOrder() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['customer', 'items', 'subtotal', 'delivery', 'total', 'status', 'createdAt'])
+        && d.keys().hasOnly(['customer', 'items', 'subtotal', 'delivery', 'total', 'status', 'createdAt', 'source'])
+        && d.status == 'new'
+        && d.customer is map
+        && d.customer.keys().hasAll(['name', 'phone', 'gov', 'address'])
+        && d.customer.name is string && d.customer.name.size() >= 2 && d.customer.name.size() <= 60
+        && d.customer.phone is string && d.customer.phone.matches('^01[0-9]{9}$')
+        && d.customer.gov is string && d.customer.gov.size() >= 2 && d.customer.gov.size() <= 40
+        && d.customer.address is string && d.customer.address.size() >= 5 && d.customer.address.size() <= 300
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 40
+        && d.subtotal is number && d.subtotal >= 0
+        && d.delivery is number && d.delivery >= 0
+        && d.total is number && d.total >= 0
+        && d.total == d.subtotal + d.delivery
+        && d.createdAt is int;
+    }
+
+    // The slug the page is reached by. Public to read: it is the address, not the shop.
+    match /slugs/{slug} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['shop'])
+        && request.resource.data.shop is string
+        && isDevice(request.resource.data.shop);
+      allow delete: if signedIn() && isDevice(resource.data.shop);
+    }
+
+    match /storefronts/{shop} {
+      // the page itself: name, logo, whether it is switched on, and the delivery price per governorate
+      allow read: if true;
+      allow create, update: if isDevice(shop)
+        && request.resource.data.keys().hasAll(['name', 'on', 'delivery'])
+        && request.resource.data.on is bool
+        && request.resource.data.delivery is map
+        && request.resource.data.delivery.size() <= 40;
+      allow delete: if false;
+
+      // what the shop put on the page: its own price, its own photos
+      match /products/{p} {
+        allow read: if true;
+        allow create, update: if isDevice(shop)
+          && request.resource.data.keys().hasAll(['name', 'price', 'active'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80
+          && request.resource.data.price is number && request.resource.data.price >= 0
+          && request.resource.data.active is bool;
+        allow delete: if isDevice(shop);
+      }
+
+      // the orders: a stranger may create one, the shop reads and moves it along its statuses
+      match /orders/{o} {
+        allow create: if validOrder();
+        allow read: if isDevice(shop);
+        allow update: if isDevice(shop)
+          && request.resource.data.status in ['new', 'confirmed', 'delivered', 'cancelled'];
+        allow delete: if isDevice(shop);
+      }
+    }

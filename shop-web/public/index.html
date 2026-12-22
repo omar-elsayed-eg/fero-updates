@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fero Shop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header id="top">
+  <div class="brand">
+    <img id="logo" alt="" hidden>
+    <div>
+      <h1 id="shopName">…</h1>
+      <p id="shopNote" class="muted" hidden></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div id="state" class="state">
+    <div class="spinner"></div>
+    <p id="stateText">لحظة…</p>
+    <button id="stateRetry" class="btn ghost" hidden>جرّب تاني</button>
+  </div>
+  <section id="grid" class="grid" hidden></section>
+</main>
+
+<!-- one product, with its size and colour -->
+<div id="sheetProduct" class="sheet" hidden>
+  <div class="sheetCard">
+    <button class="x" data-close>×</button>
+    <img id="pPhoto" class="hero" alt="">
+    <h2 id="pName"></h2>
+    <p id="pNote" class="muted" hidden></p>
+    <div id="pSizes" class="chips" hidden></div>
+    <div id="pColors" class="chips" hidden></div>
+    <div class="row">
+      <span class="muted">الكمية</span>
+      <div class="stepper">
+        <button id="qtyMinus">−</button>
+        <span id="qty">1</span>
+        <button id="qtyPlus">+</button>
+      </div>
+    </div>
+    <button id="addToCart" class="btn primary">ضيف للسلة</button>
+  </div>
+</div>
+
+<!-- the cart -->
+<div id="sheetCart" class="sheet" hidden>
+  <div class="sheetCard">
+    <button class="x" data-close>×</button>
+    <h2>السلة</h2>
+    <div id="cartLines"></div>
+    <div class="totals">
+      <div><span class="muted">الإجمالي قبل التوصيل</span><b id="cartSubtotal">0</b></div>
+    </div>
+    <button id="goCheckout" class="btn primary">كمّل الطلب</button>
+  </div>
+</div>
+
+<!-- the order -->
+<div id="sheetCheckout" class="sheet" hidden>
+  <div class="sheetCard">
+    <button class="x" data-close>×</button>
+    <h2>بيانات الطلب</h2>
+    <label>اسمك<input id="cName" type="text" autocomplete="name" placeholder="الاسم"></label>
+    <label>تليفونك<input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+    <label>المحافظة
+      <select id="cGov"><option value="">اختر المحافظة</option></select>
+    </label>
+    <div id="deliveryLine" class="delivery" hidden>
+      <span class="muted">التوصيل</span><b id="deliveryPrice">0</b>
+    </div>
+    <label>العنوان بالتفصيل<textarea id="cAddr" rows="3" placeholder="الشارع، رقم العمارة، علامة قريبة"></textarea></label>
+    <label>ملاحظة (اختياري)<input id="cNote" type="text" placeholder="أي حاجة تحب تقولها للمحل"></label>
+    <div class="totals">
+      <div><span class="muted">المنتجات</span><b id="sumItems">0</b></div>
+      <div><span class="muted">التوصيل</span><b id="sumDelivery">—</b></div>
+      <div class="grand"><span>الإجمالي</span><b id="sumTotal">0</b></div>
+    </div>
+    <button id="sendOrder" class="btn primary">ابعت الطلب</button>
+    <p class="muted small">الدفع كاش عند الاستلام.</p>
+  </div>
+</div>
+
+<!-- done -->
+<div id="sheetDone" class="sheet" hidden>
+  <div class="sheetCard center">
+    <div class="tick">✓</div>
+    <h2>وصل طلبك للمحل</h2>
+    <p class="muted">رقم الطلب <b id="orderNo">—</b>. المحل هيكلمك على <span id="orderPhone"></span> يأكد الطلب.</p>
+    <button class="btn primary" data-close>تمام</button>
+  </div>
+</div>
+
+<nav id="bar" hidden>
+  <button id="openCart" class="cartBtn">
+    <span>السلة</span><span id="cartCount" class="badge">0</span>
+  </button>
+</nav>
+
+<script src="gov.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

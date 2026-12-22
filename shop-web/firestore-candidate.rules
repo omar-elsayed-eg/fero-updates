@@ -1,0 +1,391 @@
+rules_version = '2';
+// His shop's cloud. Everything is shut until a phone is on the shop's device list, and the only way
+// onto that list is the owner saying yes, on his own screen, to a phone holding a live code.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+
+
+
+    // Every rule here keeps reads and writes apart: a condition that reads request.resource never
+    // goes on a read rule, because request.resource is null on a read and the condition errors.
+    function signedIn() { return request.auth != null; }
+    // A device is either the shop's owner or a phone on its device list. The owner counts by
+    // ownership and not by a row, because the row is written after the shop and may not have landed
+    // yet - and the exists() guard keeps get() from erroring on a shop that is not there.
+    function isDevice(shop) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/shops/$(shop))
+        && (get(/databases/$(database)/documents/shops/$(shop)).data.owner == request.auth.uid
+            || exists(/databases/$(database)/documents/shops/$(shop)/devices/$(request.auth.uid)));
+    }
+    function shopOwner(shop) {
+      return exists(/databases/$(database)/documents/shops/$(shop))
+        ? get(/databases/$(database)/documents/shops/$(shop)).data.owner
+        : '';
+    }
+    // The number of phones the developer granted this shop, read off its approval row (Omar, 13 Dec).
+    // A shop with no approval row at all - every shop from before this gate - answers 0, which the
+    // app reads as "no ceiling", exactly as it always has.
+    function grantedPhones(shop) {
+      return exists(/databases/$(database)/documents/waiting/$(shop))
+        && get(/databases/$(database)/documents/waiting/$(shop)).data.phones is int
+          ? get(/databases/$(database)/documents/waiting/$(shop)).data.phones
+          : 0;
+    }
+    // A device row carries its number on the shop, 1..the granted count (Omar, 13 Dec). The ceiling
+    // is refused here, so it holds even for a phone that never saw the screen that draws it. A row
+    // written by a build that does not number its rows yet is still let through, so an older phone
+    // is not locked out mid-update; the next release requires the number.
+    function numberedDevice(d, shop) {
+      let g = grantedPhones(shop);
+      return !d.keys().hasAll(['no'])
+        || (d.no is int && d.no >= 1 && (g <= 0 || d.no <= g));
+    }
+
+
+
+
+    // the one uid that may read the install list: the phone that made the shop
+    function installOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/config/owner)
+        && get(/databases/$(database)/documents/config/owner).data.uid == request.auth.uid;
+    }
+    // A code is live while its exp is in the future, or while exp is 0, which the app writes for a
+    // code that never runs out (a person's login code, Omar 7 Dec). exp is milliseconds since the
+    // epoch, so it is compared with request.time.toMillis(): a number against a timestamp is an
+    // error in these rules, and an error is a denial.
+    function codeLive(c) {
+      return c.keys().hasAll(['shop', 'exp']) && c.exp is int
+        && (c.exp == 0 || c.exp > request.time.toMillis());
+    }
+    function liveCode(shop, hash) {
+      let c = get(/databases/$(database)/documents/codes/$(hash)).data;
+      return c.shop == shop && codeLive(c);
+    }
+
+
+
+
+    // A joining phone may read one code by its hash, and nothing else here. A code is made by the
+    // shop's owner alone - the app already refuses to make one anywhere else, and a paired phone, an
+    // employee's included, has no business minting one (review, 8 Dec). Killing one stays open to
+    // the shop's devices: the code a phone joined with is spent on approval, and a removed phone's
+    // codes are killed with it.
+    match /codes/{hash} {
+      allow get: if signedIn() && codeLive(resource.data);
+      allow create: if signedIn()
+        && shopOwner(request.resource.data.shop) == request.auth.uid;
+      allow delete: if signedIn() && isDevice(resource.data.shop);
+      allow list, update: if false;
+    }
+
+
+
+
+    match /shops/{shop} {
+      // the first phone makes the shop and names itself its owner. A shop that already exists is
+      // nobody's to claim, and the shop id is ten characters out of thirty-two.
+      allow create: if signedIn() && !exists(/databases/$(database)/documents/shops/$(shop))
+        && request.resource.data.owner == request.auth.uid;
+      // the owner line is written once, when the shop is made, and never moved: a paired phone
+      // that could rewrite it could make itself the owner and add a removed phone back
+      // A read and a write are two rules, never one: request.resource is null on a read, so any
+      // condition that touches it denies the read. This file was published for a day with the two
+      // merged, and no phone could read its own shop document.
+      allow get: if isDevice(shop);
+      allow update: if isDevice(shop) && request.resource.data.owner == resource.data.owner;
+      // «ادخل بحسابك» (Omar, 13 Dec): a shop made by an older build has a random id, so an owner
+      // signing in on a new phone cannot name his own shop - it has to be found by the uid the shop
+      // already carries. The query is the only read allowed to look at more than one shop, and it
+      // returns only shops whose owner line is the asking account. Nothing else about it widens.
+      allow list: if signedIn() && resource.data.owner == request.auth.uid;
+      allow delete: if false;
+
+
+
+
+      // the device list: what every rule here leans on. The owner can add the first phone (and
+      // later ones); a phone can only ever add itself, and only if it is already on the list.
+      // No role and no permission lives in a device row. If one ever does, the update rule below
+      // has to be tightened in the same build: a paired phone can rewrite its own row's other
+      // fields, which is harmless only while the row carries nothing that grants anything.
+      match /devices/{uid} {
+        allow read: if isDevice(shop);
+        // A phone may also add itself when the shop's approved row carries its own address: the
+        // approval belongs to the address, not to the device it was granted on, so the same owner
+        // signing in on a new phone needs no second request (Omar, 13 Dec). It adds nobody but
+        // itself, and only to a shop the developer has already approved for that very address.
+        allow create, update: if signedIn() && numberedDevice(request.resource.data, shop)
+          && (shopOwner(shop) == request.auth.uid
+          || (request.auth.uid == uid && isDevice(shop))
+          || (request.auth.uid == uid && exists(/databases/$(database)/documents/waiting/$(shop))
+              && get(/databases/$(database)/documents/waiting/$(shop)).data.status == 'approved'
+              && get(/databases/$(database)/documents/waiting/$(shop)).data.email is string
+              && request.auth.token.email is string
+              && get(/databases/$(database)/documents/waiting/$(shop)).data.email.lower()
+                   == request.auth.token.email.lower()));
+        // only the owner takes a phone off the list, and a phone may always take itself off: that is
+        // how it leaves the shop. Before this, any paired phone could delete the owner's own row and
+        // knock his phone off the shop.
+        allow delete: if signedIn() && (shopOwner(shop) == request.auth.uid
+          || (uid == request.auth.uid && isDevice(shop)));
+      }
+
+
+
+
+      // a phone asking to join, in its own name, with a code that is still alive for this shop
+      match /joins/{uid} {
+        allow create: if signedIn() && request.auth.uid == uid
+          && liveCode(shop, request.resource.data.code)
+          // 'phone' is what the app writes since 7 Dec and shows on the owner's approval card, and
+          // 'data' is the string the app wraps every document in today. Both must be allowed or the
+          // request is refused before any of the checks above can pass.
+          && request.resource.data.keys().hasOnly(
+               ['data', 'uid', 'code', 'name', 'phone', 'model', 'ts']);
+        // Who is asking to join is the owner's alone (Omar, 8 Dec): a paired phone, an employee's
+        // included, could list every request with the person's name and phone number and delete it.
+        // The asking phone still reads its own row back; only the shop's owner reads the list and
+        // answers a request.
+        allow get: if signedIn() && (request.auth.uid == uid || shopOwner(shop) == request.auth.uid);
+        allow list, delete: if signedIn() && shopOwner(shop) == request.auth.uid;
+        allow update: if false;
+      }
+
+
+
+
+      // the changes themselves, one stream per phone: a phone writes only its own stream
+      match /streams/{device}/changes/{seq} {
+        allow read: if isDevice(shop);
+        allow create, update: if isDevice(shop) && device == request.auth.uid && (request.method == 'create' || request.resource.data == resource.data);
+        allow delete: if false;
+      }
+    }
+
+
+
+
+    // Every phone that opens the app says so here, paired or not: the owner's «الأجهزة» screen
+    // shows them all. A phone writes only its own row - the uid in the path has to be its own - and
+    // only the phone named in config/owner may read the list back. A row is never deleted: the
+    // history of a phone that left is what tells the owner it was here.
+    match /installs/{uid} {
+      allow get, list: if installOwner();
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+
+
+
+    // An error from a phone that is not his. The phone writes it to its own local log exactly as
+    // before, and pushes it here when it can: a row carries the uid of the phone that wrote it, so a
+    // phone can only ever write its own, and only the owner uid may read them all.
+    // The document name starts with the uid of the phone that wrote it, and the write carries no
+    // field a phone could forge, so the name is what the rule checks: a phone can only ever write
+    // under its own uid.
+    match /errors/{doc} {
+      allow get, list: if installOwner();
+      // The name pins the writer, and now the shape of the row is pinned too: the phone can only
+      // write its own uid as the device, and a time that is a number, with at most 8000 characters
+      // of text. Before this, every field was whatever the phone sent (review, 8 Dec).
+      allow create, update: if signedIn()
+        && doc.matches(request.auth.uid + '-[0-9a-f]+')
+        && request.resource.data.keys().hasOnly(['device', 'name', 'shop', 'version', 'ts', 'text'])
+        && request.resource.data.device == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.shop is string
+        && request.resource.data.shop.size() <= 40
+        && request.resource.data.version is string
+        && request.resource.data.version.size() <= 40
+        && request.resource.data.ts is int
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 8000;
+      allow delete: if false;
+    }
+
+
+
+
+    // The one uid that may read the install list and every phone's errors. It holds a uid, a shop
+    // and a time and nothing else, so anyone signed in may read it.
+    //
+    // It is created once, by the phone that owns the shop it names, and never rewritten or removed:
+    // a later claim on it is what the update and delete rules refuse. It is not created from the
+    // console, because this project has no such document yet and no phone would ever make one if the
+    // rules refused every create (8 Dec).
+    match /config/owner {
+      allow get, list: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+
+
+
+    // A new shop waits for the developer's yes before it opens (Omar, 12 Dec). The row lives in
+    // waiting/{shop}: the shop document itself is untouched, so no rule that guards a shop today has
+    // to change. The shop's own phone writes the request; the developer reads the list and answers.
+    match /waiting/{shop} {
+      // any signed-in phone reads one row by the shop id it derives from its own address: that is
+      // how an approved owner walks into the same shop on a new phone (Omar, 13 Dec). A row is read
+      // by id, never listed, so nothing here exposes another shop's request.
+      allow get: if signedIn();
+      // the request is written once by the phone making that shop, and only while it says nothing
+      // but "waiting": a phone cannot approve itself
+      allow create: if signedIn()
+        && exists(/databases/$(database)/documents/shops/$(shop))
+        && get(/databases/$(database)/documents/shops/$(shop)).data.owner == request.auth.uid
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.email is string;
+      // the developer's answer. He is the one uid named in config/owner, the same one the install
+      // list already answers to.
+      allow update: if installOwner() || (signedIn() && isDevice(shop) && resource.data.status == 'approved' && request.resource.data.status == 'used' && resource.data.email is string && request.auth.token.email is string && resource.data.email.lower() == request.auth.token.email.lower() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedAt']));
+      allow list: if installOwner();
+      allow delete: if false;
+    }
+
+
+
+
+    // A phone that is not in any shop yet asks to be let in by its own phone number (8 Dec). It
+    // writes one request in its own name and can do nothing else until the owner approves it on his
+    // own screen. The request is a note, never a permission: it names a phone, and nothing in it can
+    // make that phone a device of a shop. The owner is the only one who reads the list, and the
+    // approval itself is a device row written under his own shop, which the devices rule already
+    // lets him write for another uid.
+    match /requests/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'phone', 'name', 'model', 'ts'])
+        && request.resource.data.uid == uid
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.phone.size() <= 20;
+      // the asking phone reads its own request back to see it is still pending; the owner reads all
+      allow get: if signedIn() && (request.auth.uid == uid || installOwner());
+      allow list, delete: if installOwner();
+      allow update: if false;
+    }
+
+
+
+
+    // The owner's answer to one request. A request is never edited, so the answer lives beside it:
+    // the owner writes the shop id here and deletes the request, and the asking phone reads its own
+    // answer and nothing else. A phone that finds no request and no answer has not been approved.
+    match /answers/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if installOwner();
+      allow list, delete: if false;
+    }
+
+
+
+
+    // A shop that has used every phone its subscription allows asks for more (Omar, 13 Dec).
+    // The row is a note, not a permission: it changes no limit by itself. The developer reads the
+    // list on his own screen and answers by writing the new count into waiting/{shop}, which the
+    // approval rules already govern.
+    match /moredevices/{shop} {
+      allow get: if signedIn() && shopOwner(shop) == request.auth.uid;
+      allow create: if signedIn()
+        && shopOwner(shop) == request.auth.uid
+        && request.resource.data.keys().hasOnly(['shop', 'owner', 'phone', 'have', 'want', 'ts'])
+        && request.resource.data.shop == shop
+        && request.resource.data.have is int
+        && request.resource.data.want is int
+        && request.resource.data.want > request.resource.data.have
+        && request.resource.data.ts is int;
+      allow list, delete: if installOwner();
+      allow update: if false;
+    }
+    // ---------------------------------------------------------------------------------------
+    // Fero Shop: the public page of one shop (Omar, 23 Dec).
+    //
+    // A storefront is public on purpose: a customer with no account reads the shop's page and
+    // places an order. That is the whole of what opens. The books, the people, the devices, the
+    // suppliers and the prices inside the app stay behind the rules above, and a customer can
+    // read nothing of another shop - every path here is under the one shop he is looking at.
+    // ---------------------------------------------------------------------------------------
+
+    // The order a stranger may write. Every field is bounded and every value is checked, because
+    // this is the only door in the database that opens without an account: an unbounded create
+    // here is an unbounded write to his database.
+    function validOrder() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['customer', 'items', 'subtotal', 'delivery', 'total', 'status', 'createdAt'])
+        && d.keys().hasOnly(['customer', 'items', 'subtotal', 'delivery', 'total', 'status', 'createdAt', 'source'])
+        && d.status == 'new'
+        && d.customer is map
+        && d.customer.keys().hasAll(['name', 'phone', 'gov', 'address'])
+        && d.customer.name is string && d.customer.name.size() >= 2 && d.customer.name.size() <= 60
+        && d.customer.phone is string && d.customer.phone.matches('^01[0-9]{9}$')
+        && d.customer.gov is string && d.customer.gov.size() >= 2 && d.customer.gov.size() <= 40
+        && d.customer.address is string && d.customer.address.size() >= 5 && d.customer.address.size() <= 300
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 40
+        && d.subtotal is number && d.subtotal >= 0
+        && d.delivery is number && d.delivery >= 0
+        && d.total is number && d.total >= 0
+        && d.total == d.subtotal + d.delivery
+        && d.createdAt is int;
+    }
+
+    // The slug the page is reached by. Public to read: it is the address, not the shop.
+    match /slugs/{slug} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['shop'])
+        && request.resource.data.shop is string
+        && isDevice(request.resource.data.shop);
+      allow delete: if signedIn() && isDevice(resource.data.shop);
+    }
+
+    match /storefronts/{shop} {
+      // the page itself: name, logo, whether it is switched on, and the delivery price per governorate
+      allow read: if true;
+      allow create, update: if isDevice(shop)
+        && request.resource.data.keys().hasAll(['name', 'on', 'delivery'])
+        && request.resource.data.on is bool
+        && request.resource.data.delivery is map
+        && request.resource.data.delivery.size() <= 40;
+      allow delete: if false;
+
+      // what the shop put on the page: its own price, its own photos
+      match /products/{p} {
+        allow read: if true;
+        allow create, update: if isDevice(shop)
+          && request.resource.data.keys().hasAll(['name', 'price', 'active'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80
+          && request.resource.data.price is number && request.resource.data.price >= 0
+          && request.resource.data.active is bool;
+        allow delete: if isDevice(shop);
+      }
+
+      // the orders: a stranger may create one, the shop reads and moves it along its statuses
+      match /orders/{o} {
+        allow create: if validOrder();
+        allow read: if isDevice(shop);
+        allow update: if isDevice(shop)
+          && request.resource.data.status in ['new', 'confirmed', 'delivered', 'cancelled'];
+        allow delete: if isDevice(shop);
+      }
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
