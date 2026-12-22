@@ -122,10 +122,13 @@
     settled = !spin;
   }
 
-  function start() {
+  /* (627) الزبون اللي يشوف «مش قادر أوصل» بيمشي. بنحاول تاني لوحدنا (٣ محاولات بفاصل قصير)
+     قبل ما نعرض الخطأ، والخطأ بيظهر بس لما المحل ما يوصلش فعلاً. */
+  function start(tries) {
+    tries = tries || 0;
     var slug = slugFromPath();
     if (!slug) { say('المتجر مش موجود. اتأكد من اللينك.', false); return; }
-    say('لحظة…', false, true);
+    if (!tries) say('لحظة…', false, true);
     /* (626) حارس: أي مسار ما وصلش لقرار (شبكة ساقعة، رد مش متوقع) بيقفل السبينر برسالة. */
     setTimeout(function () {
       if (!settled) say('مش قادر أوصل للمحل دلوقتي.', true);
@@ -157,6 +160,11 @@
       renderGrid();
       loadCart();
     }).catch(function (e) {
+      var known = e && (e.message === 'NOSHOP' || e.message === 'NOPROFILE');
+      if (!known && tries < 2) {
+        setTimeout(function () { start(tries + 1); }, tries === 0 ? 700 : 1600);
+        return;
+      }
       var msg = e && e.message === 'NOSHOP' ? 'المتجر مش موجود. اتأكد من اللينك.'
               : e && e.message === 'NOPROFILE' ? 'المحل لسه مفتحش صفحته.'
               : 'مش قادر أوصل للمحل دلوقتي.';
@@ -309,7 +317,12 @@
     });
     saveCart();
     hide('sheetProduct');
-    show('sheetCart');
+    // (627) «ضيف للسلة» مش بينقل للدفع: الزبون يكمل يتفرج ويضيف تاني، والشريط تحت هو طريق الدفع.
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = 'اتضاف للسلة ✓';
+    document.body.appendChild(toast);
+    setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 1600);
   }
 
   /* ---------- checkout ---------- */
@@ -382,8 +395,10 @@
     $('sendOrder').disabled = true;
     createOrder(body).then(function (doc) {
       var id = ((doc && doc.name) || '').split('/').pop();
-      $('orderNo').textContent = (id || '').slice(-6).toUpperCase() || '—';
-      $('orderPhone').textContent = phone;
+      // (627) رقم المحل هو اللي بيظهر للزبون، مش رقمه هو — ولو المحل مسجلش رقم، السطر يتكتب من غيره.
+      var shopPhone = (state.profile && state.profile.phone) || '';
+      $('doneLine').innerHTML = 'رقم الطلب <b>' + ((id || '').slice(-6).toUpperCase() || '—') + '</b>.' +
+        (shopPhone ? ' المحل هيكلمك على ' + shopPhone + ' يأكد الطلب.' : '');
       state.cart = []; saveCart();
       hide('sheetCheckout');
       show('sheetDone');
