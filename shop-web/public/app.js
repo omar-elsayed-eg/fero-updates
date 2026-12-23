@@ -161,16 +161,21 @@
     box.innerHTML = '<span class="ini">' + esc(ini(p.name)) + '</span>';
     var src = p.photo || '';
     if (!src) return;
+    var inline = String(src).indexOf('data:') === 0;
     var img = document.createElement('img');
     img.alt = p.name || '';
+    img.className = 'photo';
     img.decoding = 'async';
-    if (String(src).indexOf('data:') !== 0) img.loading = 'lazy';
+    if (!inline) img.loading = 'lazy';
     var drop = function () { if (img.parentNode) img.parentNode.removeChild(img); };
     img.onerror = drop;
-    img.onload = function () { if (!img.naturalWidth) drop(); };
     img.src = src;
     box.appendChild(img);
-    setTimeout(function () { if (!img.complete || !img.naturalWidth) drop(); }, 6000);
+    /* a photo that is already inside the page is never taken away on a timer: only a real error
+       removes it. A photo fetched over the network gets a few seconds before the letter stays. */
+    if (!inline) {
+      setTimeout(function () { if (!img.complete || !img.naturalWidth) drop(); }, 8000);
+    }
   }
 
   function ini(name) {
