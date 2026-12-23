@@ -355,3 +355,27 @@ body.theme-dark .sheet{background:rgba(4,8,14,.62)}
 body.theme-dark .sheetCard{background:#111A28;border:1px solid var(--stroke)}
 body.theme-dark .sheetCard .x{background:rgba(255,255,255,.14);color:#DCE6F2;box-shadow:none}
 body.theme-dark .spinner{border-color:rgba(255,255,255,.16);border-top-color:var(--accent)}
+
+/* ------------------------------------------------------------------ the drawer (23 Dec)
+   The category row and the filter row left the page and became a drawer that comes in from the
+   right edge, which is the side a thumb reaches in an RTL page. Nothing else moved: the search
+   box stays in the sticky bar, and the drawer closes on the backdrop or its ×. */
+.toolsRowTop{justify-content:flex-start}
+.menuBtn{gap:8px;font-weight:700}
+.drawerBack{position:fixed;inset:0;background:rgba(16,24,38,.42);z-index:28}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(84vw,320px);background:var(--card);
+  border-inline-start:1px solid var(--stroke);z-index:29;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  overflow:auto;transform:translateX(103%);transition:transform .22s ease;box-shadow:var(--shadow)}
+.drawer.open{transform:translateX(0)}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.drawerHead .x{position:static;float:none;margin:0;background:transparent;box-shadow:none;font-size:26px}
+.catsCol{display:flex;flex-direction:column;align-items:stretch;gap:8px;overflow:visible;padding:0;max-width:none;margin:0}
+.catsCol .cat{width:100%;text-align:start;white-space:normal}
+.toolsCol{flex-direction:column;align-items:stretch;gap:8px;padding:12px 0 0;max-width:none;margin:0}
+.toolsCol .toolBtn{width:100%;justify-content:space-between}
+.govChipInCart{margin:0 0 10px;width:100%;background:var(--navy-soft);border:1px solid var(--stroke);color:var(--text)}
+.govChipInCart .govLbl{color:var(--text2)}
+body.theme-dark .drawer{background:#111A28}
+body.theme-dark .govChipInCart{background:rgba(255,255,255,.08);border-color:var(--stroke);color:var(--text)}
+body.theme-dark .govChipInCart .govLbl{color:var(--text2)}
+body.theme-glass .drawer{background:rgba(255,255,255,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}

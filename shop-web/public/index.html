@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://fero-shop-app.web.app/logo.png">
 <link rel="icon" href="/logo.png">
 <link rel="apple-touch-icon" href="/logo.png">
-<link rel="stylesheet" href="/styles.css?v=7">
+<link rel="stylesheet" href="/styles.css?v=8">
 </head>
 <body>
 
@@ -29,13 +29,6 @@
     <img id="logo" alt="" hidden>
   </div>
 
-  <!-- (13) the delivery price is known before the customer types anything -->
-  <button id="govBtn" class="govChip" type="button" hidden>
-    <span class="govLbl">التوصيل لـ</span>
-    <b id="govName">اختار المحافظة</b>
-    <span id="govPrice" class="govPrice"></span>
-  </button>
-
 </header>
 
 <!-- search, categories and the filters stay on screen while the shop scrolls -->
@@ -44,19 +37,13 @@
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على صنف، مقاس، أو لون…" aria-label="بحث">
   </div>
 
-  <div id="cats" class="cats" hidden></div>
-
-  <div class="toolsRow">
-    <button id="filtersBtn" class="toolBtn" type="button">فلاتر <span id="filterCount" class="pill" hidden>0</span></button>
-    <button id="favBtn" class="toolBtn" type="button">المحفوظ <span id="favCount" class="pill" hidden>0</span></button>
-    <label class="toolBtn sortWrap">
-      <select id="sortSel" aria-label="ترتيب">
-        <option value="order">ترتيب المحل</option>
-        <option value="cheap">الأرخص الأول</option>
-        <option value="pricey">الأغلى الأول</option>
-        <option value="new">الأحدث</option>
-      </select>
-    </label>
+  <!-- (23 Dec) the categories and the filters moved into a drawer: swipe in from the right edge,
+       or tap this button. The search box stays where it is. -->
+  <div class="toolsRow toolsRowTop">
+    <button id="menuBtn" class="toolBtn menuBtn" type="button" aria-label="الأصناف والفلترة">
+      <span aria-hidden="true">☰</span> الأصناف
+      <span id="filterCountTop" class="pill" hidden>0</span>
+    </button>
   </div>
 </div>
 
@@ -90,6 +77,29 @@
   <img src="/logo.png" alt="Fero" width="20" height="20">
   <span>Fero Shop</span>
 </footer>
+
+
+<!-- (23 Dec) the drawer: categories, filters, saved and sorting, out of the page's way -->
+<div id="drawerBack" class="drawerBack" hidden></div>
+<aside id="drawer" class="drawer" aria-hidden="true" aria-label="الأصناف والفلترة">
+  <div class="drawerHead">
+    <b>الأصناف</b>
+    <button id="drawerX" class="x" type="button" aria-label="اقفل">×</button>
+  </div>
+  <div id="cats" class="cats catsCol" hidden></div>
+  <div class="toolsRow toolsCol">
+    <button id="filtersBtn" class="toolBtn" type="button">فلاتر <span id="filterCount" class="pill" hidden>0</span></button>
+    <button id="favBtn" class="toolBtn" type="button">المحفوظ <span id="favCount" class="pill" hidden>0</span></button>
+    <label class="toolBtn sortWrap">
+      <select id="sortSel" aria-label="ترتيب">
+        <option value="order">ترتيب المحل</option>
+        <option value="cheap">الأرخص الأول</option>
+        <option value="pricey">الأغلى الأول</option>
+        <option value="new">الأحدث</option>
+      </select>
+    </label>
+  </div>
+</aside>
 
 <!-- the cart -->
 <nav id="bar" hidden>
@@ -213,6 +223,13 @@
   <div class="sheetCard">
     <button class="x" data-close aria-label="اقفل">×</button>
     <h2>السلة</h2>
+    <!-- (23 Dec) the delivery cost and the governorate picker live here now, not on the page head:
+         the customer sees the cost in the cart and again at checkout, before paying -->
+    <button id="govBtn" class="govChip govChipInCart" type="button" hidden>
+      <span class="govLbl">التوصيل لـ</span>
+      <b id="govName">اختار المحافظة</b>
+      <span id="govPrice" class="govPrice"></span>
+    </button>
     <div id="cartLines"></div>
     <div id="cartNote" class="notice" hidden></div>
     <div class="totals">
@@ -316,7 +333,7 @@
 
 <div id="offline" class="offline" hidden>مفيش نت دلوقتي — الصفحة بتوريك آخر حاجة محفوظة.</div>
 
-<script src="/gov.js?v=7"></script>
-<script src="/app.js?v=7"></script>
+<script src="/gov.js?v=8"></script>
+<script src="/app.js?v=8"></script>
 </body>
 </html>

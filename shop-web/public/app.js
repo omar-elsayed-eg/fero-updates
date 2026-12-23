@@ -1535,6 +1535,46 @@
 
     on('govBtn', 'click', function () { paintGovList(); show('sheetGov'); });
 
+    /* (23 Dec) the drawer: categories and filters in from the right edge. A touch that starts on a
+       product card or a gallery strip is that element's own swipe and never opens the drawer. */
+    function drawerOpen() {
+      var d = $('drawer'), b = $('drawerBack');
+      if (!d) return;
+      d.classList.add('open');
+      d.setAttribute('aria-hidden', 'false');
+      if (b) b.hidden = false;
+    }
+    function drawerClose() {
+      var d = $('drawer'), b = $('drawerBack');
+      if (!d) return;
+      d.classList.remove('open');
+      d.setAttribute('aria-hidden', 'true');
+      if (b) b.hidden = true;
+    }
+    on('menuBtn', 'click', drawerOpen);
+    on('drawerX', 'click', drawerClose);
+    on('drawerBack', 'click', drawerClose);
+    (function () {
+      var startX = null, startY = null, busy = false;
+      document.addEventListener('touchstart', function (e) {
+        if (!e.touches || !e.touches.length) return;
+        var t = e.touches[0];
+        var el = e.target;
+        busy = !!(el && el.closest && el.closest('.card, .gTrack, .sheet, .drawer'));
+        startX = t.clientX;
+        startY = t.clientY;
+        if (startX < window.innerWidth - 28 || busy) startX = null;
+      }, { passive: true });
+      document.addEventListener('touchmove', function (e) {
+        if (startX === null || !e.touches || !e.touches.length) return;
+        var t = e.touches[0];
+        var dx = startX - t.clientX;
+        var dy = Math.abs(t.clientY - startY);
+        if (dx > 44 && dy < 40) { startX = null; drawerOpen(); }
+      }, { passive: true });
+      document.addEventListener('touchend', function () { startX = null; }, { passive: true });
+    })();
+
     on('qtyMinus', 'click', function () { S.qty = Math.max(1, S.qty - 1); $('qty').textContent = S.qty; });
     on('qtyPlus', 'click', function () { S.qty = Math.min(99, S.qty + 1); $('qty').textContent = S.qty; });
     on('addToCart', 'click', addToCart);
