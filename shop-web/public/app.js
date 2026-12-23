@@ -154,6 +154,25 @@
       .replace(/\s+/g, ' ').trim();
   }
 
+  /* (19) a product's photo: the letter is always underneath it. If the photo is missing, broken or
+     still not decoded after a few seconds, the letter is what the customer sees — never an empty
+     box. Photos stored as data: URLs are not lazy: they are already in the page. */
+  function paintThumb(box, p) {
+    box.innerHTML = '<span class="ini">' + esc(ini(p.name)) + '</span>';
+    var src = p.photo || '';
+    if (!src) return;
+    var img = document.createElement('img');
+    img.alt = p.name || '';
+    img.decoding = 'async';
+    if (String(src).indexOf('data:') !== 0) img.loading = 'lazy';
+    var drop = function () { if (img.parentNode) img.parentNode.removeChild(img); };
+    img.onerror = drop;
+    img.onload = function () { if (!img.naturalWidth) drop(); };
+    img.src = src;
+    box.appendChild(img);
+    setTimeout(function () { if (!img.complete || !img.naturalWidth) drop(); }, 6000);
+  }
+
   function ini(name) {
     var s = String(name || '?').trim();
     return (s.charAt(0) || '?').toUpperCase();
@@ -504,12 +523,7 @@
       var c = document.createElement('article');
       c.className = 'card';
       var t = document.createElement('div'); t.className = 'thumb';
-      if (x.photo) {
-        var img = document.createElement('img'); img.loading = 'lazy'; img.alt = x.name || '';
-        img.src = x.photo;
-        img.onerror = function () { t.innerHTML = '<span class="ini">' + esc(ini(x.name)) + '</span>'; };
-        t.appendChild(img);
-      } else t.innerHTML = '<span class="ini">' + esc(ini(x.name)) + '</span>';
+      paintThumb(t, x);
       var b = document.createElement('div'); b.className = 'body';
       var n = document.createElement('p'); n.className = 'nm'; n.textContent = x.name || 'صنف';
       var pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = egp(x.price);
@@ -543,16 +557,7 @@
 
       var thumb = document.createElement('div');
       thumb.className = 'thumb';
-      if (p.photo) {
-        var img = document.createElement('img');
-        img.loading = 'lazy'; img.decoding = 'async'; img.alt = p.name || '';
-        img.width = 200; img.height = 200;
-        img.onerror = function () { thumb.innerHTML = '<span class="ini">' + esc(ini(p.name)) + '</span>'; };
-        img.src = p.photo;
-        thumb.appendChild(img);
-      } else {
-        thumb.innerHTML = '<span class="ini">' + esc(ini(p.name)) + '</span>';
-      }
+      paintThumb(thumb, p);
       var heart = document.createElement('button');
       heart.className = 'fav' + (f[p._id] ? ' on' : '');
       heart.type = 'button';
@@ -612,9 +617,12 @@
     if (S.gallery.length) {
       S.gallery.forEach(function (u, i) {
         var img = document.createElement('img');
-        img.src = u; img.alt = (p.name || '') + (i ? ' ' + (i + 1) : '');
-        img.loading = i ? 'lazy' : 'eager'; img.decoding = 'async';
+        img.alt = (p.name || '') + (i ? ' ' + (i + 1) : '');
+        img.decoding = 'async';
+        if (String(u).indexOf('data:') !== 0) img.loading = i ? 'lazy' : 'eager';
+        img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); };
         img.addEventListener('click', function () { openViewer(i); });
+        img.src = u;
         track.appendChild(img);
       });
     } else {
@@ -699,12 +707,7 @@
       var c = document.createElement('article');
       c.className = 'card';
       var t = document.createElement('div'); t.className = 'thumb';
-      if (x.photo) {
-        var img = document.createElement('img'); img.loading = 'lazy'; img.alt = x.name || '';
-        img.src = x.photo;
-        img.onerror = function () { t.innerHTML = '<span class="ini">' + esc(ini(x.name)) + '</span>'; };
-        t.appendChild(img);
-      } else t.innerHTML = '<span class="ini">' + esc(ini(x.name)) + '</span>';
+      paintThumb(t, x);
       var b = document.createElement('div'); b.className = 'body';
       var n = document.createElement('p'); n.className = 'nm'; n.textContent = x.name || 'صنف';
       var pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = egp(x.price);
