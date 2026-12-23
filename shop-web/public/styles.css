@@ -27,11 +27,14 @@ h3{font-size:17px;font-weight:700;margin:18px 0 8px}
 .big{font-size:22px;color:var(--navy);font-weight:800}
 
 /* (1) the shop's mark behind the content: faint, fixed, and never over text */
-#watermark{position:fixed;inset:0;z-index:0;pointer-events:none;
+#watermark{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;
   background:url("logo.png") center 38% / min(58vw,340px) no-repeat;opacity:.055}
 header#top,main,#shopInfo,.foot,nav#bar{position:relative;z-index:1}
 
-header#top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--stroke)}
+header#top{position:relative;z-index:5;background:var(--card);border-bottom:1px solid var(--stroke)}
+/* only search, categories and the filters row stay on screen: the brand and the delivery chip
+   scroll away so a small phone keeps its product area */
+#stick{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--stroke)}
 .brand{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;max-width:760px;margin:0 auto}
 .brand .mark{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:#fff;
   border:1px solid var(--stroke);object-fit:contain;padding:3px}
@@ -109,7 +112,7 @@ main{max-width:760px;margin:0 auto;padding:16px}
   font-size:13px;padding:18px 0 8px}
 .foot img{opacity:.7}
 
-nav#bar{position:fixed;inset-inline:0;bottom:0;z-index:10;background:var(--card);
+nav#bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);
   border-top:1px solid var(--stroke);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .cartBtn{width:100%;max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;
   background:var(--navy);color:#fff;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:700;
@@ -117,11 +120,11 @@ nav#bar{position:fixed;inset-inline:0;bottom:0;z-index:10;background:var(--card)
 .badge{background:#fff;color:var(--navy);border-radius:999px;min-width:26px;padding:1px 8px;font-size:15px}
 .cartTotal{margin-inline-start:auto;font-weight:800}
 
-.sheet{position:fixed;inset:0;background:rgba(16,24,38,.45);display:flex;align-items:flex-end;
-  justify-content:center;z-index:20}
+.sheet{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;background:rgba(16,24,38,.45);
+  display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheetCard{position:relative;background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;
   padding:18px 16px 22px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch}
-.sheetCard.tall{max-height:96vh}
+.sheetCard.tall{max-height:calc(100% - 8px)}
 @media(min-width:620px){.sheet{align-items:center}.sheetCard{border-radius:22px}}
 .sheetCard .x{position:absolute;inset-inline-start:12px;top:10px;border:0;background:transparent;
   font-size:26px;color:var(--text2);cursor:pointer;line-height:1;padding:4px 8px;z-index:4}
@@ -240,11 +243,20 @@ input.bad,select.bad,textarea.bad{border-color:var(--danger);background:#FFF7F6}
 
 .policy{font-size:16px;white-space:pre-wrap}
 
-.viewer{position:fixed;inset:0;background:rgba(9,14,24,.94);z-index:40;display:flex;align-items:center;justify-content:center}
+.viewer{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(9,14,24,.94);z-index:40;
+  display:flex;align-items:center;justify-content:center}
 .viewer img{max-width:100%;max-height:100%;object-fit:contain}
 .viewer .x{position:absolute;inset-inline-start:14px;top:12px;background:transparent;border:0;color:#fff;font-size:32px;cursor:pointer}
 
 .strip{margin:0 0 14px}
 .strip h3{margin:0 0 8px;font-size:15px;color:var(--text2);font-weight:700}
-.offline{position:fixed;inset-inline:0;bottom:0;background:#1B2A41;color:#fff;font-size:14px;
-  text-align:center;padding:8px;z-index:30}
+/* (5/17) the one-line messages: added to cart, pick a size, the shop changed a price */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:50;
+  background:#1B2A41;color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;
+  max-width:calc(100% - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.22);
+  pointer-events:none;animation:toastIn 160ms ease-out}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* the offline note sits at the top: at the bottom it would cover the cart button */
+.offline{position:fixed;left:0;right:0;top:0;background:#1B2A41;color:#fff;font-size:14px;
+  text-align:center;padding:8px;z-index:60}

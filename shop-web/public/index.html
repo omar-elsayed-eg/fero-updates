@@ -36,6 +36,10 @@
     <span id="govPrice" class="govPrice"></span>
   </button>
 
+</header>
+
+<!-- search, categories and the filters stay on screen while the shop scrolls -->
+<div id="stick">
   <div class="searchWrap">
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على صنف، مقاس، أو لون…" aria-label="بحث">
   </div>
@@ -54,7 +58,7 @@
       </select>
     </label>
   </div>
-</header>
+</div>
 
 <main id="main">
   <!-- (19) a shape of the page shows at once instead of a spinner -->
@@ -183,8 +187,8 @@
     <div class="optWrap"><div class="optHead"><span>اللون</span></div><div id="fColors" class="chips"></div></div>
     <div class="optWrap"><div class="optHead"><span>السعر</span><b id="fPriceLbl"></b></div>
       <div class="priceInputs">
-        <input id="fMin" type="number" inputmode="numeric" placeholder="من">
-        <input id="fMax" type="number" inputmode="numeric" placeholder="لحد">
+        <input id="fMin" type="text" inputmode="numeric" placeholder="من">
+        <input id="fMax" type="text" inputmode="numeric" placeholder="لحد">
       </div>
     </div>
     <div class="twoBtns">

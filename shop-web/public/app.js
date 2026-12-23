@@ -171,11 +171,18 @@
     img.onerror = drop;
     img.src = src;
     box.appendChild(img);
-    /* a photo that is already inside the page is never taken away on a timer: only a real error
-       removes it. A photo fetched over the network gets a few seconds before the letter stays. */
-    if (!inline) {
-      setTimeout(function () { if (!img.complete || !img.naturalWidth) drop(); }, 8000);
-    }
+    /* nothing is taken away on a timer: a photo still on its way must be allowed to arrive, and
+       the letter is already underneath it. Only a real error removes the image. */
+  }
+
+  /* a card is a control, not decoration: it takes the keyboard and says what it is */
+  function cardControl(c, p, open) {
+    c.setAttribute('role', 'button');
+    c.setAttribute('tabindex', '0');
+    c.setAttribute('aria-label', (p.name || 'صنف') + ' — ' + egp(p.price));
+    c.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
   }
 
   function ini(name) {
@@ -193,7 +200,7 @@
     'ازرق': '#1F4E8C', 'لبني': '#A8C8E8', 'كحلي': '#14213D', 'نيلي': '#2C3E8F',
     'بنفسجي': '#6D4C8C', 'موف': '#6D4C8C', 'بني': '#6B4B2F', 'كافيه': '#6B4B2F'
   };
-  function colourOf(name) { return COLOURS[norm(name)] || '#D5DBE6'; }
+  function colourOf(name) { return COLOURS[norm(name)] || ''; }
 
   /* ---------------- categories (5) ---------------- */
 
@@ -243,11 +250,17 @@
 
   /* ---------------- the page ---------------- */
 
+  /* a slug and a shop id are words, not paths: nothing else reaches a URL from here */
+  function safeName(v) {
+    var x = String(v == null ? '' : v);
+    return /^[A-Za-z0-9_-]{1,64}$/.test(x) ? x : '';
+  }
+
   function slugFromPath() {
     // ?shop= wins when it is there: it is the form the page is proved with before it goes live
     var q = new URLSearchParams(location.search).get('shop');
-    if (q) return q.replace(/^\/+|\/+$/g, '');
-    return (location.pathname || '/').replace(/^\/+|\/+$/g, '');
+    if (q) return safeName(q.replace(/^\/+|\/+$/g, ''));
+    return safeName((location.pathname || '/').replace(/^\/+|\/+$/g, ''));
   }
 
   /* (19) every state of the page says what it is: nothing spins without a reason */
@@ -339,7 +352,8 @@
 
     getDoc('slugs/' + S.slug).then(function (row) {
       if (!row || !row.shop) throw new Error('NOSHOP');
-      S.shop = row.shop;
+      S.shop = safeName(row.shop);
+      if (!S.shop) throw new Error('NOSHOP');
       loadLocal();
       return getDoc('storefronts/' + S.shop);
     }).then(function (profile) {
@@ -370,6 +384,7 @@
       $('grid').hidden = false;
       $('bar').hidden = false;
       renderGrid();
+      S.deepDone = false;          // fresh data: a shared link opens again with the real thing
       openDeepLink();
       $('offline').hidden = navigator.onLine !== false;
     }).catch(function (e) {
@@ -533,6 +548,7 @@
       b.appendChild(n); b.appendChild(pr);
       c.appendChild(t); c.appendChild(b);
       c.addEventListener('click', function () { openProduct(x); });
+      cardControl(c, x, function () { openProduct(x); });
       row.appendChild(c);
     });
     strip.hidden = false;
@@ -591,6 +607,7 @@
       }
       c.appendChild(b);
       c.addEventListener('click', function () { openProduct(p); });
+      cardControl(c, p, function () { openProduct(p); });
       frag.appendChild(c);
     });
     g.appendChild(frag);
@@ -654,9 +671,14 @@
       cw.hidden = false;
       p.colors.forEach(function (c) {
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'sw'; b.title = c;
+        b.type = 'button';
         b.setAttribute('aria-label', c);
-        b.style.background = colourOf(c);
+        if (colourOf(c)) {
+          b.className = 'sw'; b.title = c;
+          b.style.background = colourOf(c);
+        } else {
+          b.className = 'chip'; b.textContent = c;   // a colour we do not know is shown by name
+        }
         b.addEventListener('click', function () {
           S.color = c;
           $('pColorName').textContent = c;
@@ -717,6 +739,7 @@
       b.appendChild(n); b.appendChild(pr);
       c.appendChild(t); c.appendChild(b);
       c.addEventListener('click', function () { openProduct(x); });
+      cardControl(c, x, function () { openProduct(x); });
       box.appendChild(c);
     });
   }
@@ -832,6 +855,7 @@
   function addToCart() {
     var p = S.current;
     if (!p) return;
+    if (S.cart.length >= 40) { flash('السلة كاملة (٤٠ سطر). كمّل الطلب ده الأول.'); return; }
     if (p.sizes && p.sizes.length && !S.size) { flash('اختار المقاس الأول'); return; }
     if (p.colors && p.colors.length && !S.color) { flash('اختار اللون الأول'); return; }
     var same = S.cart.filter(function (l) {
@@ -964,20 +988,25 @@
     var gov = $('cGov').value;
     var addr = $('cAddr').value.trim();
 
-    if (name.length < 2) { setErr('eName', 'اكتب اسمك (حرفين على الأقل)'); bad('cName', true); ok = false; }
+    var firstBad = null;
+    if (name.length < 2) { setErr('eName', 'اكتب اسمك (حرفين على الأقل)'); bad('cName', true); ok = false; firstBad = firstBad || 'cName'; }
     else { setErr('eName', ''); bad('cName', false); }
 
     if (!/^01[0125]\d{8}$/.test(phone)) {
       setErr('ePhone', 'رقم مصري ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015');
-      bad('cPhone', true); ok = false;
+      bad('cPhone', true); ok = false; firstBad = firstBad || 'cPhone';
     } else { setErr('ePhone', ''); bad('cPhone', false); $('cPhone').value = phone; }
 
-    if (!gov || deliveryOf(gov) == null) { setErr('eGov', 'اختار المحافظة'); bad('cGov', true); ok = false; }
+    if (!gov || deliveryOf(gov) == null) { setErr('eGov', 'اختار المحافظة'); bad('cGov', true); ok = false; firstBad = firstBad || 'cGov'; }
     else { setErr('eGov', ''); bad('cGov', false); }
 
-    if (addr.length < 5) { setErr('eAddr', 'اكتب العنوان بالتفصيل — الشارع ورقم العمارة'); bad('cAddr', true); ok = false; }
+    if (addr.length < 5) { setErr('eAddr', 'اكتب العنوان بالتفصيل — الشارع ورقم العمارة'); bad('cAddr', true); ok = false; firstBad = firstBad || 'cAddr'; }
     else { setErr('eAddr', ''); bad('cAddr', false); }
 
+    if (firstBad && !ok) {
+      try { $(firstBad).focus(); } catch (e) {}
+      $(firstBad).setAttribute('aria-invalid', 'true');
+    }
     return ok;
   }
 
@@ -1003,6 +1032,7 @@
 
   function goReview() {
     if (!S.cart.length) { flash('السلة فاضية'); return; }
+    if (S.cart.length > 40) { flash('السلة فيها أكتر من ٤٠ سطر — قلّل قبل الطلب'); return; }
     var note = revalidateCart();
     if (note) { toast(note); paintCart(); if (!S.cart.length) { hide('sheetCheckout'); return; } }
     if (!validateStep1()) return;
@@ -1055,6 +1085,8 @@
   /* (14/17) the page may have been open for hours: read the shop again before writing an order */
   function refreshForSend() {
     var before = deliveryOf($('cGov').value);
+    var ids = [];
+    S.cart.forEach(function (l) { if (ids.indexOf(l.productId) < 0) ids.push(l.productId); });
     return getDoc('storefronts/' + S.shop).then(function (prof) {
       if (!prof || prof.on === false) throw new Error('CLOSED');
       S.profile = prof;
@@ -1062,13 +1094,16 @@
       if (before != null && after != null && Number(before) !== Number(after)) {
         throw new Error('CHANGED:سعر التوصيل اتغير لـ' + after + ' ج.م');
       }
-      return listDocs('storefronts/' + S.shop + '/products');
+      /* only what is in the cart: a slow phone must not download the whole catalogue to send */
+      return Promise.all(ids.map(function (id) {
+        return getDoc('storefronts/' + S.shop + '/products/' + encodeURIComponent(id))
+          .then(function (p) { if (p && !p._id) p._id = id; return p; })
+          .catch(function () { return null; });
+      }));
     }).then(function (rows) {
-      S.products = (rows || []).filter(function (p) { return p.active !== false && p.price != null; });
-      saveCache(S.profile, S.products);
-      buildView();
-      renderGrid();
-      if (!S.products.length) throw new Error('CHANGED:المحل شال أصنافه من الصفحة');
+      var byId = {};
+      (rows || []).forEach(function (p) { if (p) byId[p._id] = p; });
+      S.products = S.products.map(function (p) { return byId[p._id] || p; });
       var note = revalidateCart();
       if (note) throw new Error('CHANGED:' + note);
       if (!S.cart.length) throw new Error('CHANGED:السلة فضيت');
@@ -1095,6 +1130,12 @@
       $('sendOrder').textContent = 'ابعت الطلب';
       var m = (e && e.message) || '';
       if (m.indexOf('CLOSED') >= 0) setErr('eSend', 'المحل قفل الصفحة دلوقتي. جرّب بعدها.');
+      else if (!S.cart.length) {
+        hide('sheetCheckout');
+        paintCart();
+        toast('السلة اتغيرت — راجعها تاني');
+        show('sheetCart');
+      }
       else if (m.indexOf('CHANGED:') === 0) {
         if (deliveryOf($('cGov').value) == null) { fillGovs(); stepTo(1); }
         else goReview();
@@ -1123,6 +1164,11 @@
       return [l.productId, l.size, l.color, l.qty, l.price];
     })]);
     var draft = S.draft || lsJson('fero-draft-' + S.shop, null);
+    if (draft && draft.sig !== sig && S.unconfirmed && !S.allowNew) {
+      S.allowNew = true;
+      setErr('eSend', 'الطلب اللي فات ممكن يكون وصل المحل والرد ضاع. كلم المحل يتأكد قبل ما تبعت تاني — ولو مش وصل، دوس «ابعت الطلب» تاني.');
+      return;
+    }
     if (draft && draft.sig === sig) S.orderId = draft.id;
     else {
       S.orderId = newId();
@@ -1155,7 +1201,7 @@
       }
     };
 
-    lsSet('fero-who-' + S.shop, JSON.stringify({ name: name, phone: phone, gov: gov, address: addr }));
+    lsSet('fero-who-' + S.shop, JSON.stringify({ name: name, phone: phone, gov: gov, address: addr, note: note }));
     S.sending = true;
     $('sendOrder').disabled = true;
     $('sendOrder').textContent = 'بيبعت…';
@@ -1174,13 +1220,19 @@
         l.qty -= sent[k];
         return l.qty > 0;
       });
-      S.orderId = ''; S.draft = null;
+      S.orderId = ''; S.draft = null; S.unconfirmed = false; S.allowNew = false;
       saveCart();
       if ($('sheetCheckout').hidden) show('sheetCheckout');   // the customer may have closed it
       stepTo(3);
-    }).catch(function () {
+    }).catch(function (e) {
       // the id is kept, so "جرّب تاني" cannot leave a second order behind
-      setErr('eSend', 'الطلب مبعتش. اتأكد من النت واضغط «ابعت الطلب» تاني — مش هيتكرر.');
+      var m = (e && e.message) || '';
+      S.unconfirmed = true;
+      if (/ORDER 40[13]/.test(m)) {
+        setErr('eSend', 'الطلب ماوصلش كامل للمحل. كلم المحل على رقمه يأكد قبل ما تبعت تاني.');
+      } else {
+        setErr('eSend', 'الطلب مبعتش. اتأكد من النت واضغط «ابعت الطلب» تاني — مش هيتكرر.');
+      }
     }).then(function () {
       S.sending = false;
       $('sendOrder').disabled = false;
@@ -1314,8 +1366,10 @@
     on('filtersBtn', 'click', function () { paintFilters(); show('sheetFilters'); });
     on('fApply', 'click', function () {
       var min = arabicDigits($('fMin').value).trim(), max = arabicDigits($('fMax').value).trim();
-      S.min = min === '' ? '' : String(Number(min));
-      S.max = max === '' ? '' : String(Number(max));
+      S.min = (min === '' || !isFinite(Number(min))) ? '' : String(Number(min));
+      S.max = (max === '' || !isFinite(Number(max))) ? '' : String(Number(max));
+      S.sizes = (fDraft && fDraft.sizes) || {};
+      S.colors = (fDraft && fDraft.colors) || {};
       hide('sheetFilters');
       buildView();
       if (!S.view.length) {
@@ -1329,6 +1383,8 @@
       $('fMin').value = ''; $('fMax').value = '';
       paintFilters(); buildView(); renderGrid();
     });
+    on('fMin', 'input', function () { if (fDraft) fDraft.min = $('fMin').value; });
+    on('fMax', 'input', function () { if (fDraft) fDraft.max = $('fMax').value; });
 
     on('favBtn', 'click', function () {
       S.onlyFavs = !S.onlyFavs;
@@ -1413,7 +1469,11 @@
     if (!$('cName').value) $('cName').value = who.name || '';
     if (!$('cPhone').value) $('cPhone').value = who.phone || '';
     if (!$('cAddr').value) $('cAddr').value = who.address || '';
+    if (!$('cNote').value) $('cNote').value = who.note || '';
   }
+
+  /* the chips work on a draft: closing the sheet with × must not quietly change the grid */
+  var fDraft = null;
 
   function paintFilters() {
     var sizes = {}, colors = {};
@@ -1421,29 +1481,33 @@
       (p.sizes || []).forEach(function (s) { sizes[s] = 1; });
       (p.colors || []).forEach(function (c) { colors[c] = 1; });
     });
+    fDraft = { sizes: {}, colors: {}, min: S.min, max: S.max };
+    Object.keys(S.sizes).forEach(function (k) { if (S.sizes[k]) fDraft.sizes[k] = 1; });
+    Object.keys(S.colors).forEach(function (k) { if (S.colors[k]) fDraft.colors[k] = 1; });
+
     var sBox = $('fSizes'), cBox = $('fColors');
     sBox.innerHTML = ''; cBox.innerHTML = '';
     Object.keys(sizes).forEach(function (s) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip' + (S.sizes[s] ? ' on' : ''); b.textContent = s;
+      b.type = 'button'; b.className = 'chip' + (fDraft.sizes[s] ? ' on' : ''); b.textContent = s;
       b.addEventListener('click', function () {
-        S.sizes[s] = !S.sizes[s];
-        b.classList.toggle('on', !!S.sizes[s]);
+        fDraft.sizes[s] = !fDraft.sizes[s];
+        b.classList.toggle('on', !!fDraft.sizes[s]);
       });
       sBox.appendChild(b);
     });
     Object.keys(colors).forEach(function (c) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip' + (S.colors[c] ? ' on' : ''); b.textContent = c;
+      b.type = 'button'; b.className = 'chip' + (fDraft.colors[c] ? ' on' : ''); b.textContent = c;
       b.addEventListener('click', function () {
-        S.colors[c] = !S.colors[c];
-        b.classList.toggle('on', !!S.colors[c]);
+        fDraft.colors[c] = !fDraft.colors[c];
+        b.classList.toggle('on', !!fDraft.colors[c]);
       });
       cBox.appendChild(b);
     });
     if (!sBox.children.length) sBox.innerHTML = '<span class="muted small">مفيش مقاسات مسجلة.</span>';
     if (!cBox.children.length) cBox.innerHTML = '<span class="muted small">مفيش ألوان مسجلة.</span>';
-    $('fMin').value = S.min; $('fMax').value = S.max;
+    $('fMin').value = fDraft.min; $('fMax').value = fDraft.max;
   }
 
   document.addEventListener('DOMContentLoaded', function () {
