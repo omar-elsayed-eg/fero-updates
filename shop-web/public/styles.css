@@ -310,50 +310,50 @@ body.theme-glass .cartBtn{background:var(--accent-dark);color:#fff}
    translucent panel over a dark ink background (never a blur over a busy photo), body text is
    white, secondary text is white at 72%, and every price sits on the card, not on the glass edge. */
 body.theme-dark{
-  --bg:#0A0F18; --card:rgba(255,255,255,.065); --stroke:rgba(255,255,255,.14);
-  --text:#F2F6FB; --text2:rgba(255,255,255,.72);
-  --navy:#2F6FB5; --navy-soft:rgba(47,111,181,.22);
-  --accent:#12B39C; --accent-dark:#0B7D6E;
+  /* the app's own glass-dark values, read off his screenshot of «صفحة المحل» in that look:
+     page #141A27 over a #1A2131 wash, card #2A3342 with a #3A4352 edge, header navy #24446E,
+     body text white, muted #B9C2D3, and the primary action the app's teal-to-blue gradient. */
+  --bg:#141A27; --card:#2A3342; --stroke:#3A4352;
+  --text:#FFFFFF; --text2:#B9C2D3;
+  --navy:#24446E; --navy-soft:rgba(36,68,110,.55);
+  --accent:#0F9D8A; --accent-dark:#0F9D8A;
   --shadow:0 10px 26px rgba(0,0,0,.35);
-  background:radial-gradient(1200px 620px at 50% -12%, #17253C 0%, #0A0F18 62%) fixed, #0A0F18;
+  background:linear-gradient(180deg,#1A2131 0%,#141A27 62%) fixed,#141A27;
   color:var(--text);
 }
-body.theme-dark #watermark{opacity:.05;filter:invert(1)}
-/* the header keeps the shop's own navy, just as glass over the dark page: his logo is a dark
-   image and a near-black bar would swallow it, which is the one thing the header must not do */
-body.theme-dark header#top{background:rgba(24,58,104,.72);backdrop-filter:blur(14px) saturate(120%);
-  -webkit-backdrop-filter:blur(14px) saturate(120%);border-bottom:1px solid rgba(255,255,255,.12)}
-body.theme-dark #stick{background:rgba(13,20,33,.86);backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--stroke)}
-body.theme-dark .govChip{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22)}
-body.theme-dark .searchWrap input{background:rgba(255,255,255,.07);border-color:var(--stroke);color:var(--text)}
-body.theme-dark .searchWrap input::placeholder{color:rgba(255,255,255,.52)}
-body.theme-dark .cat{background:rgba(255,255,255,.07);border-color:var(--stroke);color:var(--text)}
-body.theme-dark .cat.on{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
-body.theme-dark .toolBtn{background:rgba(255,255,255,.07);border-color:var(--stroke);color:var(--text)}
-body.theme-dark .toolBtn.on{background:rgba(18,179,156,.16);border-color:var(--accent);color:#8FE9DC}
-body.theme-dark .toolBtn select{color:#8FE9DC}
-body.theme-dark .card{background:var(--card);border-color:var(--stroke);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-body.theme-dark .card .thumb{background:rgba(255,255,255,.05)}
-body.theme-dark .card .thumb .ini{color:rgba(255,255,255,.34)}
-body.theme-dark .card .fav{background:rgba(15,23,36,.82);color:#C9D4E4}
+body.theme-dark #watermark{opacity:.06;filter:invert(1)}
+body.theme-dark header#top{background:#24446E;border-bottom:1px solid #2E4E7C;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body.theme-dark #stick{background:#1A2131;border-bottom:1px solid #2A3342}
+body.theme-dark .govChip{background:#2A3342;border-color:#3A4352;color:#FFFFFF}
+body.theme-dark .searchWrap input{background:#2A3342;border-color:#3A4352;color:#FFFFFF}
+body.theme-dark .searchWrap input::placeholder{color:#8C97A8}
+body.theme-dark .cat{background:#2A3342;border-color:#3A4352;color:#FFFFFF}
+body.theme-dark .cat.on{background:#24446E;border-color:#24446E;color:#FFFFFF}
+body.theme-dark .toolBtn{background:#2A3342;border-color:#3A4352;color:#FFFFFF}
+body.theme-dark .toolBtn.on{background:rgba(15,157,138,.18);border-color:#0F9D8A;color:#7FE3D6}
+body.theme-dark .toolBtn select{color:#7FE3D6}
+body.theme-dark .card{background:#2A3342;border-color:#3A4352;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body.theme-dark .card .thumb{background:#232C3B}
+body.theme-dark .card .thumb .ini{color:#5C6A80}
+body.theme-dark .card .fav{background:#1A2131;color:#B9C2D3}
 body.theme-dark .card .pr{color:#7FE3D6}
 body.theme-dark .card .op{color:var(--text2)}
-body.theme-dark .card .tag{background:rgba(226,148,20,.20);color:#F5C57A}
-body.theme-dark .sk .skCard{background:linear-gradient(100deg,rgba(255,255,255,.06) 20%,rgba(255,255,255,.13) 40%,rgba(255,255,255,.06) 60%);
-  background-size:200% 100%;border-color:var(--stroke)}
-body.theme-dark .shopInfo #infoRows{background:var(--card);border-color:var(--stroke)}
-body.theme-dark .big{color:#8FE9DC}
-body.theme-dark .linkBtn{color:#8FE9DC}
+body.theme-dark .card .tag{background:rgba(226,148,20,.22);color:#F5C57A}
+body.theme-dark .sk .skCard{background:linear-gradient(100deg,#232C3B 20%,#2F3847 40%,#232C3B 60%);
+  background-size:200% 100%;border-color:#3A4352}
+body.theme-dark .shopInfo #infoRows{background:#2A3342;border-color:#3A4352}
+body.theme-dark .big{color:#7FE3D6}
+body.theme-dark .linkBtn{color:#7FE3D6}
 body.theme-dark .foot{color:var(--text2)}
-body.theme-dark nav#bar{background:rgba(13,20,33,.92);backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);border-top:1px solid var(--stroke)}
-body.theme-dark .cartBtn{background:var(--accent-dark);color:#fff}
-body.theme-dark .badge{background:#fff;color:#0B1220}
-body.theme-dark .sheet{background:rgba(4,8,14,.62)}
-body.theme-dark .sheetCard{background:#111A28;border:1px solid var(--stroke)}
-body.theme-dark .sheetCard .x{background:rgba(255,255,255,.14);color:#DCE6F2;box-shadow:none}
+body.theme-dark nav#bar{background:#141A27;border-top:1px solid #2A3342;
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+body.theme-dark .cartBtn{background:linear-gradient(90deg,#0F9D8A 0%,#1F4E8C 100%);color:#FFFFFF}
+body.theme-dark .badge{background:#FFFFFF;color:#141A27}
+body.theme-dark .sheet{background:rgba(10,15,24,.66)}
+body.theme-dark .sheetCard{background:#1A2131;border:1px solid #2A3342}
+body.theme-dark .sheetCard .x{background:#2A3342;color:#DCE6F2;box-shadow:none}
 body.theme-dark .spinner{border-color:rgba(255,255,255,.16);border-top-color:var(--accent)}
 
 /* ------------------------------------------------------------------ the drawer (23 Dec)
