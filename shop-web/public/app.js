@@ -305,6 +305,7 @@
     S.shop = c.shop || S.shop;
     S.profile = c.profile || null;
     S.products = c.list;
+    S.catalogueLoaded = true;
     loadLocal();
     paintShop();
     buildView();
@@ -371,6 +372,7 @@
       if (rows === null) return;
       S.products = (rows || []).filter(function (p) { return p.active !== false && p.price != null; })
         .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      S.catalogueLoaded = true;
       saveCache(S.profile, S.products);
       paintShop();
       buildView();
@@ -782,6 +784,8 @@
   function cartKey() { return 'fero-cart-' + S.shop; }
 
   function loadLocal() {
+    if (S.localLoaded) { paintCart(); return; }
+    S.localLoaded = true;
     S.cart = lsJson(cartKey(), []) || [];
     S.gov = lsGet('fero-gov-' + S.shop) || '';
     paintCart();
@@ -879,7 +883,7 @@
 
   /* (14) the shop may have changed a price or pulled an item since the cart was filled */
   function revalidateCart() {
-    if (!S.cart.length || !S.products.length) return '';
+    if (!S.cart.length || !S.catalogueLoaded) return '';
     var byId = {};
     S.products.forEach(function (p) { byId[p._id] = p; });
     var changed = [], gone = [];
@@ -1127,8 +1131,7 @@
   function send() {
     if (S.sending) return;
     if (!S.cart.length) { flash('السلة فاضية'); return; }
-    stepTo(1);
-    if (!validateStep1()) return;
+    if (!validateStep1()) { stepTo(1); validateStep1(); return; }
     S.sending = true;
     $('sendOrder').disabled = true;
     $('sendOrder').textContent = 'بنتأكد من المحل…';
@@ -1183,6 +1186,7 @@
       return [l.productId, l.size, l.color, l.qty, l.price];
     })]);
     var draft = S.draft || lsJson('fero-draft-' + S.shop, null);
+    if (draft && draft.at && Date.now() - draft.at > 6 * 3600 * 1000) { draft = null; S.draft = null; }
     var pending = S.unconfirmed || (draft && draft.pending);
     if (draft && draft.sig !== sig && pending && !S.allowNew) {
       S.allowNew = true;
@@ -1193,7 +1197,7 @@
     else {
       S.orderId = newId();
       S.allowNew = false;
-      S.draft = { id: S.orderId, sig: sig, pending: true };
+      S.draft = { id: S.orderId, sig: sig, pending: true, at: Date.now() };
       lsSet('fero-draft-' + S.shop, JSON.stringify(S.draft));
     }
     var body = {
@@ -1223,6 +1227,9 @@
     };
 
     lsSet('fero-who-' + S.shop, JSON.stringify({ name: name, phone: phone, gov: gov, address: addr, note: note }));
+    var sentLines = S.cart.map(function (l) {
+      return { productId: l.productId, size: l.size || '', color: l.color || '', qty: l.qty };
+    });
     S.sending = true;
     $('sendOrder').disabled = true;
     $('sendOrder').textContent = 'بيبعت…';
@@ -1234,7 +1241,7 @@
       lsSet('fero-who-' + S.shop, JSON.stringify({ name: name, phone: phone, gov: gov, address: addr }));
       try { localStorage.removeItem('fero-draft-' + S.shop); } catch (e) {}
       var sent = {};
-      S.cart.forEach(function (l) { sent[l.productId + '|' + l.size + '|' + l.color] = l.qty; });
+      sentLines.forEach(function (l) { sent[l.productId + '|' + l.size + '|' + l.color] = l.qty; });
       S.cart = S.cart.filter(function (l) {
         var k = l.productId + '|' + l.size + '|' + l.color;
         if (!(k in sent)) return true;              // added while the order was in flight
@@ -1249,8 +1256,16 @@
     }).catch(function (e) {
       // the id is kept, so "جرّب تاني" cannot leave a second order behind
       var m = (e && e.message) || '';
+      var wasPending = !!(S.draft && S.draft.pending);
       if (/ORDER 40[03]/.test(m)) {
-        setErr('eSend', 'المحل ماقبلش الطلب. كلم المحل على رقمه.');
+        if (wasPending) {
+          S.unconfirmed = true;
+          setErr('eSend', 'ممكن يكون الطلب وصل المحل قبل كده. كلمه يأكد قبل ما تبعت تاني.');
+        } else {
+          S.draft = null; S.orderId = '';
+          try { localStorage.removeItem('fero-draft-' + S.shop); } catch (e2) {}
+          setErr('eSend', 'المحل ماقبلش الطلب. كلم المحل على رقمه.');
+        }
       } else if (/ORDER 40[19]/.test(m)) {
         S.unconfirmed = true;
         setErr('eSend', 'ممكن يكون الطلب وصل المحل. كلمه يأكد قبل ما تبعت تاني.');
