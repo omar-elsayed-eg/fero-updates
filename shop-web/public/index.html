@@ -3,112 +3,309 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4E8C">
 <title>Fero Shop</title>
-<link rel="stylesheet" href="styles.css">
+<meta name="description" content="اطلب من المحل أونلاين — الدفع كاش عند الاستلام.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fero Shop">
+<meta property="og:description" content="اطلب من المحل أونلاين — الدفع كاش عند الاستلام.">
+<meta property="og:image" content="https://fero-shop-app.web.app/logo.png">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
+<!-- (1) the shop's own mark, faint, behind everything: it never sits on top of text -->
+<div id="watermark" aria-hidden="true"></div>
+
 <header id="top">
   <div class="brand">
-    <img class="mark" src="logo.png" alt="Fero">
+    <img class="mark" src="logo.png" alt="Fero" width="46" height="46">
     <div class="names">
       <h1 id="shopName">…</h1>
       <p id="shopNote" class="sub" hidden></p>
     </div>
     <img id="logo" alt="" hidden>
   </div>
+
+  <!-- (13) the delivery price is known before the customer types anything -->
+  <button id="govBtn" class="govChip" type="button" hidden>
+    <span class="govLbl">التوصيل لـ</span>
+    <b id="govName">اختار المحافظة</b>
+    <span id="govPrice" class="govPrice"></span>
+  </button>
+
   <div class="searchWrap">
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على صنف…">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على صنف، مقاس، أو لون…" aria-label="بحث">
+  </div>
+
+  <div id="cats" class="cats" hidden></div>
+
+  <div class="toolsRow">
+    <button id="filtersBtn" class="toolBtn" type="button">فلاتر <span id="filterCount" class="pill" hidden>0</span></button>
+    <button id="favBtn" class="toolBtn" type="button">المحفوظ <span id="favCount" class="pill" hidden>0</span></button>
+    <label class="toolBtn sortWrap">
+      <select id="sortSel" aria-label="ترتيب">
+        <option value="order">ترتيب المحل</option>
+        <option value="cheap">الأرخص الأول</option>
+        <option value="pricey">الأغلى الأول</option>
+        <option value="new">الأحدث</option>
+      </select>
+    </label>
   </div>
 </header>
 
 <main id="main">
-  <div id="state" class="state">
+  <!-- (19) a shape of the page shows at once instead of a spinner -->
+  <div id="skeleton" class="grid sk" aria-hidden="true">
+    <div class="skCard"></div><div class="skCard"></div><div class="skCard"></div><div class="skCard"></div>
+  </div>
+
+  <div id="state" class="state" hidden>
     <div class="spinner"></div>
     <p id="stateText">لحظة…</p>
     <button id="stateRetry" class="btn ghost" hidden>جرّب تاني</button>
   </div>
+
+  <div id="recentStrip" class="strip" hidden>
+    <h3>شوفته قريب</h3>
+    <div id="recentRow" class="simRow"></div>
+  </div>
+
   <section id="grid" class="grid" hidden></section>
 </main>
 
-<!-- one product, with its size and colour -->
+<!-- (2) the shop's own delivery and exchange terms -->
+<section id="shopInfo" class="shopInfo" hidden>
+  <div id="infoRows"></div>
+  <button id="policyBtn" class="linkBtn" type="button" hidden>التوصيل والاستبدال</button>
+</section>
+
+<footer class="foot">
+  <img src="logo.png" alt="Fero" width="20" height="20">
+  <span>Fero Shop</span>
+</footer>
+
+<!-- the cart -->
+<nav id="bar" hidden>
+  <button id="openCart" class="cartBtn" type="button">
+    <span class="cartLabel">السلة</span>
+    <span id="cartCount" class="badge">0</span>
+    <span id="cartTotal" class="cartTotal">0</span>
+  </button>
+</nav>
+
+<!-- ============ one product ============ -->
 <div id="sheetProduct" class="sheet" hidden>
-  <div class="sheetCard">
-    <button class="x" data-close>×</button>
-    <img id="pPhoto" class="hero" alt="">
+  <div class="sheetCard tall">
+    <button class="x" data-close aria-label="اقفل">×</button>
+
+    <!-- (7) the gallery: the main photo, and more if the shop put more -->
+    <div id="gallery" class="gallery">
+      <div id="gTrack" class="gTrack"></div>
+      <div id="gDots" class="gDots" hidden></div>
+    </div>
+
     <h2 id="pName"></h2>
+    <div class="priceRow">
+      <b id="pPrice" class="big"></b>
+      <span id="pSizeHint" class="muted small" hidden></span>
+    </div>
     <p id="pNote" class="muted" hidden></p>
-    <div id="pSizes" class="chips" hidden></div>
-    <div id="pColors" class="chips" hidden></div>
+
+    <!-- (9) colours as the colour itself -->
+    <div id="pColorsWrap" class="optWrap" hidden>
+      <div class="optHead"><span>اللون</span><b id="pColorName"></b></div>
+      <div id="pColors" class="swatches"></div>
+    </div>
+
+    <div id="pSizesWrap" class="optWrap" hidden>
+      <div class="optHead"><span>المقاس</span>
+        <button id="sizeGuideBtn" class="linkBtn" type="button">دليل المقاسات</button>
+      </div>
+      <div id="pSizes" class="chips"></div>
+    </div>
+
     <div class="row">
       <span class="muted">الكمية</span>
       <div class="stepper">
-        <button id="qtyMinus">−</button>
+        <button id="qtyMinus" type="button" aria-label="أقل">−</button>
         <span id="qty">1</span>
-        <button id="qtyPlus">+</button>
+        <button id="qtyPlus" type="button" aria-label="أكتر">+</button>
       </div>
     </div>
-    <button id="addToCart" class="btn primary">ضيف للسلة</button>
+
+    <!-- (10) buy bar stays in reach, and the product can be sent to someone -->
+    <div class="buyRow">
+      <button id="addToCart" class="btn primary">ضيف للسلة</button>
+      <button id="shareBtn" class="btn ghost iconBtn" type="button" aria-label="شارك الصنف">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M18 8a3 3 0 1 0-2.8-4H15l-4.6 8.1A3 3 0 1 0 11 16l4.6-8H15A3 3 0 0 0 18 8z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.3 13.2l7.4 3.6M8.3 10.8l7.4-3.6" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+      </button>
+    </div>
+
+    <!-- (11) something else to look at instead of leaving -->
+    <div id="similarWrap" class="similar" hidden>
+      <h3>زي كده كمان</h3>
+      <div id="similar" class="simRow"></div>
+    </div>
   </div>
 </div>
 
-<!-- the cart -->
+<!-- ============ the size guide ============ -->
+<div id="sheetGuide" class="sheet" hidden>
+  <div class="sheetCard">
+    <button class="x" data-close aria-label="اقفل">×</button>
+    <h2>دليل المقاسات</h2>
+    <p class="muted small">المقاسات تقريبية بالسنتيمتر، وبتفرق شوية من قصة للتانية. لو محتاج تأكيد، كلم المحل.</p>
+    <table class="guide">
+      <thead><tr><th>المقاس</th><th>الصدر</th><th>الوسط</th><th>يناسب وزن</th></tr></thead>
+      <tbody>
+        <tr><td>S</td><td>88–94</td><td>74–80</td><td>55–65 كجم</td></tr>
+        <tr><td>M</td><td>94–100</td><td>80–86</td><td>65–75 كجم</td></tr>
+        <tr><td>L</td><td>100–106</td><td>86–92</td><td>75–85 كجم</td></tr>
+        <tr><td>XL</td><td>106–112</td><td>92–98</td><td>85–95 كجم</td></tr>
+        <tr><td>2XL</td><td>112–120</td><td>98–106</td><td>95–110 كجم</td></tr>
+        <tr><td>3XL</td><td>120–128</td><td>106–114</td><td>110–125 كجم</td></tr>
+      </tbody>
+    </table>
+    <div id="guideNote" class="guideNote" hidden></div>
+    <button class="btn primary" data-close type="button">تمام</button>
+  </div>
+</div>
+
+<!-- ============ filters ============ -->
+<div id="sheetFilters" class="sheet" hidden>
+  <div class="sheetCard">
+    <button class="x" data-close aria-label="اقفل">×</button>
+    <h2>فلاتر</h2>
+    <div class="optWrap"><div class="optHead"><span>المقاس</span></div><div id="fSizes" class="chips"></div></div>
+    <div class="optWrap"><div class="optHead"><span>اللون</span></div><div id="fColors" class="chips"></div></div>
+    <div class="optWrap"><div class="optHead"><span>السعر</span><b id="fPriceLbl"></b></div>
+      <div class="priceInputs">
+        <input id="fMin" type="number" inputmode="numeric" placeholder="من">
+        <input id="fMax" type="number" inputmode="numeric" placeholder="لحد">
+      </div>
+    </div>
+    <div class="twoBtns">
+      <button id="fClear" class="btn ghost" type="button">امسح</button>
+      <button id="fApply" class="btn primary" type="button">وريني النتيجة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ the governorate ============ -->
+<div id="sheetGov" class="sheet" hidden>
+  <div class="sheetCard">
+    <button class="x" data-close aria-label="اقفل">×</button>
+    <h2>التوصيل لمحافظة إيه؟</h2>
+    <p class="muted small">سعر التوصيل بيحدده المحل لكل محافظة.</p>
+    <div id="govList" class="govList"></div>
+  </div>
+</div>
+
+<!-- ============ the cart ============ -->
 <div id="sheetCart" class="sheet" hidden>
   <div class="sheetCard">
-    <button class="x" data-close>×</button>
+    <button class="x" data-close aria-label="اقفل">×</button>
     <h2>السلة</h2>
     <div id="cartLines"></div>
+    <div id="cartNote" class="notice" hidden></div>
     <div class="totals">
-      <div><span class="muted">الإجمالي قبل التوصيل</span><b id="cartSubtotal">0</b></div>
+      <div><span class="muted">المنتجات</span><b id="cartSubtotal">0</b></div>
+      <div><span class="muted">التوصيل <span id="cartGovName" class="muted"></span></span><b id="cartDelivery">—</b></div>
+      <div class="grand"><span>الإجمالي</span><b id="cartGrand">0</b></div>
     </div>
+    <p class="cod">الدفع كاش عند الاستلام.</p>
     <button id="goCheckout" class="btn primary">كمّل الطلب</button>
   </div>
 </div>
 
-<!-- the order -->
+<!-- ============ checkout: details -> review -> done ============ -->
 <div id="sheetCheckout" class="sheet" hidden>
   <div class="sheetCard">
-    <button class="x" data-close>×</button>
-    <h2>بيانات الطلب</h2>
-    <label>اسمك<input id="cName" type="text" autocomplete="name" placeholder="الاسم"></label>
-    <label>تليفونك<input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
-    <label>المحافظة
-      <select id="cGov"><option value="">اختر المحافظة</option></select>
-    </label>
-    <div id="deliveryLine" class="delivery" hidden>
-      <span class="muted">التوصيل</span><b id="deliveryPrice">0</b>
+    <button class="x" data-close aria-label="اقفل">×</button>
+
+    <!-- (16) where am I -->
+    <ol id="steps" class="steps">
+      <li class="on" data-step="1"><span>1</span> بياناتك</li>
+      <li data-step="2"><span>2</span> مراجعة</li>
+      <li data-step="3"><span>3</span> تم</li>
+    </ol>
+
+    <!-- step 1 -->
+    <div id="step1">
+      <h2>بيانات الطلب</h2>
+      <label>اسمك
+        <input id="cName" type="text" autocomplete="name" placeholder="الاسم" maxlength="60">
+        <small class="err" id="eName" hidden></small>
+      </label>
+      <label>تليفونك
+        <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="20">
+        <small class="err" id="ePhone" hidden></small>
+      </label>
+      <label>المحافظة
+        <select id="cGov"><option value="">اختر المحافظة</option></select>
+        <small class="err" id="eGov" hidden></small>
+      </label>
+      <label>العنوان بالتفصيل
+        <textarea id="cAddr" rows="3" maxlength="300" placeholder="الشارع، رقم العمارة، علامة قريبة"></textarea>
+        <small class="err" id="eAddr" hidden></small>
+      </label>
+      <label>ملاحظة (اختياري)
+        <input id="cNote" type="text" maxlength="200" placeholder="أي حاجة تحب تقولها للمحل">
+      </label>
+      <button id="toReview" class="btn primary" type="button">راجع الطلب</button>
     </div>
-    <label>العنوان بالتفصيل<textarea id="cAddr" rows="3" placeholder="الشارع، رقم العمارة، علامة قريبة"></textarea></label>
-    <label>ملاحظة (اختياري)<input id="cNote" type="text" placeholder="أي حاجة تحب تقولها للمحل"></label>
-    <div class="totals">
-      <div><span class="muted">المنتجات</span><b id="sumItems">0</b></div>
-      <div><span class="muted">التوصيل</span><b id="sumDelivery">—</b></div>
-      <div class="grand"><span>الإجمالي</span><b id="sumTotal">0</b></div>
+
+    <!-- step 2 -->
+    <div id="step2" hidden>
+      <h2>راجع طلبك</h2>
+      <div id="reviewLines" class="revLines"></div>
+      <div class="totals">
+        <div><span class="muted">المنتجات</span><b id="rItems">0</b></div>
+        <div><span class="muted">التوصيل</span><b id="rDelivery">0</b></div>
+        <div class="grand"><span>الإجمالي</span><b id="rTotal">0</b></div>
+      </div>
+      <div id="reviewWho" class="who"></div>
+      <p class="cod">الدفع كاش عند الاستلام — المبلغ اللي فوق هو اللي هتدفعه.</p>
+      <div class="twoBtns">
+        <button id="backToEdit" class="btn ghost" type="button">عدّل</button>
+        <button id="sendOrder" class="btn primary" type="button">ابعت الطلب</button>
+      </div>
+      <small class="err" id="eSend" hidden></small>
     </div>
-    <button id="sendOrder" class="btn primary">ابعت الطلب</button>
-    <p class="muted small">الدفع كاش عند الاستلام.</p>
+
+    <!-- step 3 -->
+    <div id="step3" hidden class="center">
+      <div class="tick">✓</div>
+      <h2>وصل طلبك للمحل</h2>
+      <div id="doneBox" class="receipt"></div>
+      <p class="muted small" id="doneCall"></p>
+      <button class="btn primary" data-close type="button">تمام</button>
+    </div>
   </div>
 </div>
 
-<!-- done -->
-<div id="sheetDone" class="sheet" hidden>
-  <div class="sheetCard center">
-    <div class="tick">✓</div>
-    <h2>وصل طلبك للمحل</h2>
-    <p class="muted" id="doneLine">رقم الطلب <b id="orderNo">—</b>.</p>
-    <button class="btn primary" data-close>تمام</button>
+<!-- (2) the terms, in the shop's own words -->
+<div id="sheetPolicy" class="sheet" hidden>
+  <div class="sheetCard">
+    <button class="x" data-close aria-label="اقفل">×</button>
+    <h2>التوصيل والاستبدال</h2>
+    <div id="policyBody" class="policy"></div>
+    <button class="btn primary" data-close type="button">تمام</button>
   </div>
 </div>
 
-<nav id="bar" hidden>
-  <button id="openCart" class="cartBtn">
-    <span class="cartLabel">السلة</span>
-    <span id="cartCount" class="badge">0</span>
-    <span id="cartTotal" class="cartTotal">0 ج.م</span>
-  </button>
-</nav>
+<!-- the photo viewer -->
+<div id="viewer" class="viewer" hidden>
+  <button id="viewerClose" class="x" aria-label="اقفل">×</button>
+  <img id="viewerImg" alt="">
+</div>
 
-<script src="gov.js"></script>
-<script src="app.js"></script>
+<div id="offline" class="offline" hidden>مفيش نت دلوقتي — الصفحة بتوريك آخر حاجة محفوظة.</div>
+
+<script src="gov.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
