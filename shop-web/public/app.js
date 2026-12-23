@@ -325,8 +325,13 @@
     try {
       var light = lightCopy(list);
       var raw = JSON.stringify({ t: Date.now(), shop: S.shop, profile: profile, list: light });
-      if (raw.length > 1600000) return;           // keep localStorage for carts and favourites
-      lsSet(cacheKey(), raw);
+      if (raw.length > 1600000) {                 // keep localStorage for carts and favourites
+        try { localStorage.removeItem(cacheKey()); } catch (e2) {}
+        return;
+      }
+      try { localStorage.setItem(cacheKey(), raw); } catch (e3) {
+        try { localStorage.removeItem(cacheKey()); } catch (e4) {}
+      }
     } catch (e) {}
   }
 
@@ -362,7 +367,9 @@
       if (!profile) throw new Error('NOPROFILE');
       S.profile = profile;
       if (profile.on === false) {
-        S.products = []; S.view = [];
+        S.products = []; S.view = []; S.catalogueLoaded = false;
+        $('recentStrip').hidden = true;
+        $('cats').hidden = true;
         try { localStorage.removeItem(cacheKey()); } catch (e) {}
         say('المتجر مقفول دلوقتي. جرّب بعدين.', false);
         return null;
@@ -1131,6 +1138,8 @@
         else if (ids.indexOf(p._id) < 0) kept.push(p);             // not in the cart: leave it be
       });
       S.products = kept;
+      buildView();
+      renderGrid();
       var note = revalidateCart();
       if (note) throw new Error('CHANGED:' + note);
       if (!S.cart.length) throw new Error('CHANGED:السلة فضيت');
@@ -1202,9 +1211,13 @@
       setErr('eSend', 'الطلب اللي فات ممكن يكون وصل المحل والرد ضاع. كلم المحل يتأكد قبل ما تبعت تاني — ولو مش وصل، دوس «ابعت الطلب» تاني.');
       return;
     }
-    if (draft && draft.sig === sig) S.orderId = draft.id;
-    else {
+    if (draft && draft.sig === sig) {
+      S.orderId = draft.id;
+      S.draft = draft;                      // a draft read back from storage is the live one again
+      S.attemptedBefore = !!draft.pending;  // this exact order has been sent at least once
+    } else {
       S.orderId = newId();
+      S.attemptedBefore = false;
       S.allowNew = false;
       S.draft = { id: S.orderId, sig: sig, pending: true, at: Date.now() };
       lsSet('fero-draft-' + S.shop, JSON.stringify(S.draft));
@@ -1265,7 +1278,7 @@
     }).catch(function (e) {
       // the id is kept, so "جرّب تاني" cannot leave a second order behind
       var m = (e && e.message) || '';
-      var wasPending = !!(S.draft && S.draft.pending);
+      var wasPending = !!S.attemptedBefore;
       if (/ORDER 40[03]/.test(m)) {
         if (wasPending) {
           S.unconfirmed = true;
@@ -1526,6 +1539,11 @@
       s.addEventListener('click', function (e) { if (e.target === s) hide(s.id); });
     });
 
+    window.addEventListener('storage', function (e) {
+      if (!e.key || e.key.indexOf('fero-cart-') !== 0) return;
+      S.cart = lsJson(cartKey(), []) || [];
+      paintCart();
+    });
     window.addEventListener('popstate', function () { closeTop(); });
     window.addEventListener('hashchange', function () { openDeepLink(); });
     window.addEventListener('online', function () {
