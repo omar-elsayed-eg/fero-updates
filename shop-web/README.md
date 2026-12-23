@@ -1,16 +1,19 @@
 # Fero Shop — صفحة المحل على الويب
 
-صفحة عامة لكل محل: الزبون يفتحها من غير حساب، يشوف الأصناف والصور والأسعار، يختار المحافظة
-فيشوف سعر التوصيل، ويكتب اسمه ورقمه وعنوانه، والطلب ينزل في تطبيق Fero Store.
+صفحة عامة لكل محل: الزبون يفتحها من غير حساب، يشوف الأصناف والصور والأسعار، يختار المحافظة فيشوف
+سعر التوصيل، ويكتب اسمه ورقمه وعنوانه، والطلب ينزل في تطبيق Fero Store.
 
 ## شكل اللينك
 
 ```
-https://dokkan-store-7165f.web.app/<slug>
+https://fero-shop-app.web.app/<slug>
 ```
 
 `<slug>` بيتحدد من التطبيق (شاشة «صفحة المحل»). الافتراضي هو رقم المحل نفسه، وصاحبه يقدر يغيّره
 لحاجة تتقال زي `el-nour`. العنوان بيتحفظ في `slugs/<slug>` عشان الصفحة تلاقي المحل منه.
+
+الاستضافة على مشروع **fero-shop-app**، والبيانات (Firestore) لسه في **dokkan-store-7165f** —
+الصفحة بتقرا وتكتب هناك بمفتاح المشروع القديم.
 
 ## البيانات (Firestore)
 
@@ -24,41 +27,65 @@ https://dokkan-store-7165f.web.app/<slug>
 سعر الصفحة (`price`) حقل مستقل عن سعر التطبيق. التوصيل خريطة `{المحافظة: السعر}`، وبتتظبط من
 التطبيق لكل محافظة على حدة.
 
+### حقول مستند الصفحة
+
+الأساسي اللي القواعد بتطلبه: `name` و `on` و `delivery`. الصفحة بتقرا كمان، **لو التطبيق كتبهم**:
+
+| الحقل | بيظهر فين |
+| --- | --- |
+| `name` | اسم المحل فوق |
+| `note` | سطر تحت الاسم |
+| `logo` | صورة المحل في الهيدر |
+| `phone` | «تليفون المحل» تحت الأصناف، وفي إيصال التأكيد |
+| `address` | «العنوان» تحت الأصناف |
+| `hours` | «المواعيد» |
+| `deliveryDays` | «التوصيل: خلال …» + في الإيصال |
+| `exchangeDays` | «الاستبدال: خلال … يوم» في شاشة التوصيل والاستبدال |
+| `policy` | نص حر في نفس الشاشة |
+
+أي حقل مش موجود مش بيظهر — مفيش نص مخترع مكانه.
+
+### حقول الصنف
+
+الأساسي: `name` و `price` و `active`. الصفحة بتستخدم كمان: `photo` (لينك أو data: URL)،
+`photos[]` (معرض)، `sizes[]`، `colors[]`، `note`، `order`، `createdAt`، و`type`/`cat` للأقسام.
+لو مفيش `type`، القسم بيتحدد من اسم الصنف (تيشرت/قميص/بنطلون…).
+
+## الطلب
+
+الطلب بيتكتب بنفس الشكل اللي التطبيق بيقراه:
+
+```
+customer { name, phone, gov, address, note }
+items[]  { productId, name, price, qty, size, color }
+subtotal, delivery, total, status: 'new', source: 'web', createdAt (int)
+```
+
+`phone` لازم يطابق `^01[0-9]{9}$`. رقم الطلب بيتولد في المتصفح وبيتبعت كـ `?documentId=`
+فإعادة المحاولة بعد نت قاطع مش بتعمل طلب تاني.
+
+## النشر
+
+من `shop-web/`:
+
+```bash
+git pull
+firebase deploy --only hosting --project fero-shop-app
+```
+
+مفيش build: الصفحة `index.html` + `styles.css` + `app.js` + `gov.js` + `logo.png` بس.
+لو الملفات اتغيرت، زوّد رقم `?v=` في `index.html` عشان المتصفحات تجيب الجديد (الملفات محفوظة يوم).
+
+## الاختبار محليًا
+
+```bash
+cd public && python3 -m http.server 8099
+# بعدين افتح: http://localhost:8099/?shop=<slug>
+```
+
+`?shop=` بيغلب المسار، فالصفحة بتتجرّب على نفس البيانات الحقيقية قبل النشر.
+
 ## القواعد
 
 `storefront.rules.txt` هو البلوك اللي بيتحط في `firestore.rules` قبل آخر `match /{document=**}`.
-`firestore-candidate.rules` هو الملف الكامل بعد الدمج، جاهز للنشر من الـconsole.
-
-الاختبار: `dev/rules-test.py` بيشغّل الـemulator المحلي ويمشي على الحالات (١٤ حالة: الزبون الغريب،
-الطلب الصح، الطلب الغلط، ومحاولات القراءة اللي لازم تترفض).
-
-```bash
-java -jar ~/.cache/firebase/emulators/cloud-firestore-emulator-v1.19.8.jar \
-  --rules=firestore-candidate.rules --project=demo-test --port=8088 &
-python3 dev/rules-test.py
-```
-
-## النشر (مرة واحدة)
-
-1. من Firebase Console: فعّل **Hosting** على مشروع `dokkan-store-7165f`.
-2. على أي جهاز فيه Node:
-   ```bash
-   npm i -g firebase-tools
-   firebase login
-   cd shop-web
-   firebase deploy --only hosting
-   ```
-3. لو المشروع فيه أكتر من موقع، اسم الموقع بيبقى `dokkan-store-7165f.web.app` أو
-   `<site>.web.app`، وساعتها اللينك في التطبيق بيتغيّر من `Storefront.pageUrl`.
-
-مفيش سيرفر ومفيش build: الصفحة ثلاث ملفات (`index.html`, `styles.css`, `app.js`) و`gov.js`
-بمحافظات مصر الـ27.
-
-## المعاينة محليًا
-
-`dev/` فيه أدوات المعاينة: `seed-demo.py` بيحط محل تجريبي في الـemulator، و`__test*.html` نسخ من
-الصفحة بتحوّل الـbase URL للـemulator (في النشر مش موجودة).
-
-## الدفع
-
-كاش أو عند الاستلام. مفيش بوابة دفع ومفيش أي حاجة بتاخد كارت — دي مرحلة لسه.
+`firestore-candidate.rules` هو الملف الكامل بعد الدمج. القواعد منشورة على dokkan-store-7165f.
