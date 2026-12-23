@@ -91,10 +91,10 @@
   }
 
   /* (19) a shop with more than one page of products must still show them all */
-  function listDocs(path, acc, token) {
+  function listDocs(path, acc, token, size, onPage) {
     acc = acc || [];
     var c = timeoutCtl(20000);
-    var u = url(path) + '&pageSize=300' + (token ? '&pageToken=' + encodeURIComponent(token) : '');
+    var u = url(path) + '&pageSize=' + (size || 300) + (token ? '&pageToken=' + encodeURIComponent(token) : '');
     return fetch(u, { cache: 'no-store', signal: c.signal }).then(function (r) {
       if (r.status === 404) { doneCtl(c); return acc; }
       if (!r.ok) { doneCtl(c); throw new Error('LIST ' + path + ' ' + r.status); }
@@ -105,7 +105,8 @@
           o._id = (d.name || '').split('/').pop();
           acc.push(o);
         });
-        if (j.nextPageToken) return listDocs(path, acc, j.nextPageToken);
+        if (onPage) { try { onPage(acc.slice()); } catch (e) {} }
+        if (j.nextPageToken) return listDocs(path, acc, j.nextPageToken, size, onPage);
         return acc;
       }, function (e) { doneCtl(c); throw e; });
     }, function (e) { doneCtl(c); throw e; });
@@ -374,7 +375,24 @@
         say('المتجر مقفول دلوقتي. جرّب بعدين.', false);
         return null;
       }
-      return listDocs('storefronts/' + S.shop + '/products');
+      /* (20) a heavy catalogue must not keep the page blank: small pages, and the first
+         page is drawn as soon as it lands while the rest keeps loading. */
+      var shownEarly = false;
+      function showEarly(list) {
+        if (shownEarly) return;
+        shownEarly = true;
+        var clean = list.filter(function (p) { return p.active !== false && p.price != null; });
+        if (!clean.length) return;
+        S.products = clean;
+        S.catalogueLoaded = true; S.netLoaded = true;
+        paintShop(); buildView();
+        if (!S.view.length) return;
+        stopLoadTimer(); S.settled = true;
+        $('skeleton').hidden = true; $('state').hidden = true;
+        $('grid').hidden = false; $('bar').hidden = false;
+        renderGrid();
+      }
+      return listDocs('storefronts/' + S.shop + '/products', [], '', 30, showEarly);
     }).then(function (rows) {
       if (rows === null) return;
       S.products = (rows || []).filter(function (p) { return p.active !== false && p.price != null; })
