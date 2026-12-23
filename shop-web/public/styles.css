@@ -379,3 +379,6 @@ body.theme-dark .drawer{background:#111A28}
 body.theme-dark .govChipInCart{background:rgba(255,255,255,.08);border-color:var(--stroke);color:var(--text)}
 body.theme-dark .govChipInCart .govLbl{color:var(--text2)}
 body.theme-glass .drawer{background:rgba(255,255,255,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+/* the right-edge gesture must not start a text selection on a long press */
+body{touch-action:pan-y}
+.drawer{touch-action:pan-y}

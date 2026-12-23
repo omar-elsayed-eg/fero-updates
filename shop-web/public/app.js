@@ -1555,24 +1555,23 @@
     on('drawerX', 'click', drawerClose);
     on('drawerBack', 'click', drawerClose);
     (function () {
-      var startX = null, startY = null, busy = false;
-      document.addEventListener('touchstart', function (e) {
-        if (!e.touches || !e.touches.length) return;
-        var t = e.touches[0];
+      /* pointer events, not touch events: a phone sends pointerdown/move/up for a finger just as a
+         desktop sends them for a mouse, so one handler serves both and the gesture is testable. */
+      var startX = null, startY = null;
+      document.addEventListener('pointerdown', function (e) {
         var el = e.target;
-        busy = !!(el && el.closest && el.closest('.card, .gTrack, .sheet, .drawer'));
-        startX = t.clientX;
-        startY = t.clientY;
-        if (startX < window.innerWidth - 28 || busy) startX = null;
+        if (el && el.closest && el.closest('.card, .gTrack, .sheet, .drawer')) { startX = null; return; }
+        startX = e.clientX >= window.innerWidth - 28 ? e.clientX : null;
+        startY = e.clientY;
       }, { passive: true });
-      document.addEventListener('touchmove', function (e) {
-        if (startX === null || !e.touches || !e.touches.length) return;
-        var t = e.touches[0];
-        var dx = startX - t.clientX;
-        var dy = Math.abs(t.clientY - startY);
+      document.addEventListener('pointermove', function (e) {
+        if (startX === null) return;
+        var dx = startX - e.clientX;
+        var dy = Math.abs(e.clientY - startY);
         if (dx > 44 && dy < 40) { startX = null; drawerOpen(); }
       }, { passive: true });
-      document.addEventListener('touchend', function () { startX = null; }, { passive: true });
+      document.addEventListener('pointerup', function () { startX = null; }, { passive: true });
+      document.addEventListener('pointercancel', function () { startX = null; }, { passive: true });
     })();
 
     on('qtyMinus', 'click', function () { S.qty = Math.max(1, S.qty - 1); $('qty').textContent = S.qty; });
