@@ -456,27 +456,13 @@
     document.title = label + ' · Fero Shop';
     $('shopName').textContent = label;
     if (p.note) { $('shopNote').textContent = p.note; $('shopNote').hidden = false; }
-    /* the shop's own logo, only when there really is one: a blank image is not a logo,
-       and an empty framed box reads as a broken picture. */
+    /* (23 Dec) the shop's own logo goes on the navy exactly as it was given: no frame, no
+       plate, no rounded box, and no shape it has to be. Wide, tall or square, it shows.
+       The only two reasons it stays hidden: there is no logo, or the file does not load.
+       Its size is capped in CSS so it can never grow the header or push the name off. */
     var lg = $('logo');
     lg.hidden = true;
-    lg.onload = function () {
-      var blank = false;
-      try {
-        var cv = document.createElement('canvas');
-        cv.width = Math.min(lg.naturalWidth, 48); cv.height = Math.min(lg.naturalHeight, 48);
-        var cx = cv.getContext('2d');
-        cx.drawImage(lg, 0, 0, cv.width, cv.height);
-        var d = cx.getImageData(0, 0, cv.width, cv.height).data, lo = 255, hi = 0;
-        for (var i = 0; i < d.length; i += 4) {
-          var v = (d[i] + d[i + 1] + d[i + 2]) / 3;
-          if (d[i + 3] > 16) { if (v < lo) lo = v; if (v > hi) hi = v; }
-        }
-        var ar = lg.naturalWidth / lg.naturalHeight;
-        blank = (hi - lo < 10) || ar < 0.7 || ar > 1.6;   // a flat image or a tall photo is not a logo
-      } catch (e) { blank = false; }
-      lg.hidden = blank;
-    };
+    lg.onload = function () { lg.hidden = !(lg.naturalWidth > 0 && lg.naturalHeight > 0); };
     lg.onerror = function () { lg.hidden = true; };
     if (p.logo) lg.src = p.logo;
     paintInfo(p);

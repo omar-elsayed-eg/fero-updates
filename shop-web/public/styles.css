@@ -45,7 +45,8 @@ header#top .brand p{color:rgba(255,255,255,.78)}
   filter:brightness(0) invert(1)}   /* the same mark, in the app's white on navy */
 .brand .names{flex:1 1 auto;min-width:0}
 .brand h1{font-size:24px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brand img#logo{width:52px;height:52px;border-radius:12px;object-fit:contain;border:0;background:none}
+.brand img#logo{flex:0 0 auto;height:40px;width:auto;max-width:132px;object-fit:contain;
+  background:none;border:0;border-radius:0;padding:0;box-shadow:none}   /* his logo as it is, capped so it cannot grow the header or squeeze the name */
 .brand p{margin:2px 0 0;font-size:14px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* (13) the delivery answer, one tap from the top */
