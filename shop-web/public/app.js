@@ -133,7 +133,7 @@
       return r.text().then(function (t) {
         doneCtl(c);
         // the same document id again means an earlier attempt already wrote this order
-        if (r.status === 409 || /ALREADY_EXISTS/.test(t)) return { name: 'orders/' + id, _already: true };
+        if (/ALREADY_EXISTS/.test(t)) return { name: 'orders/' + id, _already: true };
         throw new Error('ORDER ' + r.status + ' ' + t);
       }, function (e) { doneCtl(c); throw e; });
     }, function (e) { doneCtl(c); throw e; });
@@ -220,7 +220,7 @@
     if (/[ -]/.test(n)) return name.indexOf(n) >= 0;
     var words = name.split(/[^\u0621-\u064Aa-z0-9]+/);
     for (var i = 0; i < words.length; i++) {
-      var w = words[i].replace(/^(بال|كال|فال|وال|لل|ال)/, '').replace(/(ات|ين|ون)$/, '');
+      var w = words[i].replace(/^(بال|كال|فال|وال|لل|ال)/, '').replace(/(ات|ين)$/, '');
       if (w === n || words[i] === n) return true;
     }
     return false;
@@ -473,7 +473,10 @@
       if (colorsOn.length && !colorsOn.some(function (c) { return pc.indexOf(norm(c)) >= 0; })) return false;
       if (q) {
         var hay = norm(p.name) + ' ' + ps.join(' ') + ' ' + pc.join(' ') + ' ' + norm(p.note);
-        if (hay.indexOf(q) < 0) return false;
+        var qw = q.split(' ');
+        for (var qi = 0; qi < qw.length; qi++) {
+          if (qw[qi] && hay.indexOf(qw[qi]) < 0) return false;
+        }
       }
       return true;
     });
@@ -682,11 +685,14 @@
         } else {
           b.className = 'chip'; b.textContent = c;   // a colour we do not know is shown by name
         }
+        b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', function () {
           S.color = c;
           $('pColorName').textContent = c;
-          Array.prototype.forEach.call($('pColors').children, function (x) { x.classList.remove('on'); });
-          b.classList.add('on');
+          Array.prototype.forEach.call($('pColors').children, function (x) {
+            x.classList.remove('on'); x.setAttribute('aria-pressed', 'false');
+          });
+          b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
         });
         $('pColors').appendChild(b);
       });
@@ -701,10 +707,13 @@
       p.sizes.forEach(function (v) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'chip'; b.textContent = sizeLabel(v);
-        b.addEventListener('click', function () {
+        b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
           S.size = v;
-          Array.prototype.forEach.call($('pSizes').children, function (x) { x.classList.remove('on'); });
-          b.classList.add('on');
+          Array.prototype.forEach.call($('pSizes').children, function (x) {
+            x.classList.remove('on'); x.setAttribute('aria-pressed', 'false');
+          });
+          b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
         });
         $('pSizes').appendChild(b);
       });
@@ -1305,6 +1314,17 @@
     var el = $(id);
     if (!el) return;
     el.hidden = false;
+    if (el.classList.contains('sheet') || id === 'viewer') {
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      if (!el.getAttribute('aria-label')) {
+        var h = el.querySelector('h2');
+        el.setAttribute('aria-label', h ? h.textContent : 'نافذة');
+      }
+      S.lastFocus = document.activeElement;
+      var firstBtn = el.querySelector('button, input, select, textarea, [tabindex]');
+      if (firstBtn) { try { firstBtn.focus({ preventScroll: true }); } catch (e) {} }
+    }
     if (backTimer) { clearTimeout(backTimer); backTimer = null; }
     if (!noPush) {
       S.sheetStack.push(id);
@@ -1337,6 +1357,11 @@
     var el = $(id);
     if (el) el.hidden = true;
     S.sheetStack.pop();
+    var back = S.lastFocus;
+    S.lastFocus = null;
+    if (back && back.focus && document.body.contains(back)) {
+      try { back.focus({ preventScroll: true }); } catch (e) {}
+    }
   }
 
   function openDeepLink() {
