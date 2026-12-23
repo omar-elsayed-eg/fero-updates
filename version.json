@@ -1,1 +1,14 @@
-{"version_code":558,"version_name":"0.18.3","apk_url":"https://github.com/omar-elsayed-eg/fero-updates/releases/download/558/fero-customers-558.apk","size_bytes":22516443,"sha256":"647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5","notes":"616: مبنية من الأول بالكامل — نصوص وعناوين 606، تحويل الطلب لفاتورة، وكارت الدايلوج رجع 9% زي 604. نزّلها وجرّب.","dev_version_code":649,"dev_version_name":"0.18.93","dev_url":"https://github.com/omar-elsayed-eg/fero-updates/releases/download/649/fero-dev-649.apk","dev_sha256":"e37a7347e8d0b22b000ca540ad5a2e9275d887fc8549567b5aac3ce1fdd31e09","dev_size_bytes":22709989,"dev_notes":"649: شاشة تحديث التطبيق مابقتش تقفل نفسها في نص ثانية - شيلنا آخر مسارين finish، فهي بتفتح وتشتغل"}
+{
+ "version_code": 558,
+ "version_name": "0.18.3",
+ "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/558/fero-customers-558.apk",
+ "size_bytes": 22516443,
+ "sha256": "647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5",
+ "notes": "616: مبنية من الأول بالكامل — نصوص وعناوين 606، تحويل الطلب لفاتورة، وكارت الدايلوج رجع 9% زي 604. نزّلها وجرّب.",
+ "dev_version_code": 650,
+ "dev_version_name": "0.18.94",
+ "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/650/fero-dev-650.apk",
+ "dev_sha256": "ac8f91d1844f4e614d342a3440588dbb36b0f6f56b7df34583a4ae284495ee43",
+ "dev_size_bytes": 22709989,
+ "dev_notes": "650: حالات الطلب بقت ستة (جديد، اتأكد، بيتجهز، اتشحن، اتسلّم، مرتجع) - زرار واحد بيودي للمرحلة اللي بعدها، والإلغاء قبل الشحن، والتسليم اللي فشل بيسجل سببه. وشاشة الطلبات بتحدّث نفسها"
+}
