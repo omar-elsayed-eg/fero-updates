@@ -403,6 +403,7 @@
       paintShop();
       buildView();
       if (!S.view.length) {
+        stopLoadTimer(); S.settled = true;
         if (!S.products.length) { say('المحل لسه محطّش أصناف على الصفحة.', false); return; }
         $('skeleton').hidden = true;
         $('state').hidden = true;
@@ -826,7 +827,10 @@
   function loadLocal() {
     if (S.localLoaded) { paintCart(); return; }
     S.localLoaded = true;
-    S.cart = lsJson(cartKey(), []) || [];
+    var saved = lsJson(cartKey(), []);
+    S.cart = Array.isArray(saved) ? saved.filter(function (l) {
+      return l && l.productId && l.qty > 0 && l.name != null && isFinite(Number(l.price));
+    }) : [];
     S.gov = lsGet('fero-gov-' + S.shop) || '';
     paintCart();
   }
