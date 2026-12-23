@@ -83,10 +83,10 @@
   function getDoc(path) {
     var c = timeoutCtl(20000);
     return fetch(url(path), { cache: 'no-store', signal: c.signal }).then(function (r) {
-      doneCtl(c);
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error('GET ' + path + ' ' + r.status);
-      return r.json().then(docOf);
+      if (r.status === 404) { doneCtl(c); return null; }
+      if (!r.ok) { doneCtl(c); throw new Error('GET ' + path + ' ' + r.status); }
+      return r.json().then(function (j) { doneCtl(c); return docOf(j); },
+                           function (e) { doneCtl(c); throw e; });
     }, function (e) { doneCtl(c); throw e; });
   }
 
@@ -96,10 +96,10 @@
     var c = timeoutCtl(20000);
     var u = url(path) + '&pageSize=300' + (token ? '&pageToken=' + encodeURIComponent(token) : '');
     return fetch(u, { cache: 'no-store', signal: c.signal }).then(function (r) {
-      doneCtl(c);
-      if (r.status === 404) return acc;
-      if (!r.ok) throw new Error('LIST ' + path + ' ' + r.status);
+      if (r.status === 404) { doneCtl(c); return acc; }
+      if (!r.ok) { doneCtl(c); throw new Error('LIST ' + path + ' ' + r.status); }
       return r.json().then(function (j) {
+        doneCtl(c);
         (j.documents || []).forEach(function (d) {
           var o = docOf(d);
           o._id = (d.name || '').split('/').pop();
@@ -107,7 +107,7 @@
         });
         if (j.nextPageToken) return listDocs(path, acc, j.nextPageToken);
         return acc;
-      });
+      }, function (e) { doneCtl(c); throw e; });
     }, function (e) { doneCtl(c); throw e; });
   }
 
@@ -128,13 +128,14 @@
       body: JSON.stringify(payload),
       signal: c.signal
     }).then(function (r) {
-      doneCtl(c);
-      if (r.ok) return r.json();
+      if (r.ok) return r.json().then(function (j) { doneCtl(c); return j; },
+                                     function (e) { doneCtl(c); throw e; });
       return r.text().then(function (t) {
+        doneCtl(c);
         // the same document id again means an earlier attempt already wrote this order
         if (r.status === 409 || /ALREADY_EXISTS/.test(t)) return { name: 'orders/' + id, _already: true };
         throw new Error('ORDER ' + r.status + ' ' + t);
-      });
+      }, function (e) { doneCtl(c); throw e; });
     }, function (e) { doneCtl(c); throw e; });
   }
 
@@ -187,7 +188,8 @@
     if (n.indexOf(' ') >= 0) return name.indexOf(n) >= 0;
     var words = name.split(/[^\u0621-\u064Aa-z0-9]+/);
     for (var i = 0; i < words.length; i++) {
-      if (words[i] === n || words[i] === 'ال' + n) return true;
+      var w = words[i].replace(/^(بال|كال|فال|وال|لل|ال)/, '').replace(/(ات|ين|ون)$/, '');
+      if (w === n || words[i] === n) return true;
     }
     return false;
   }
@@ -277,8 +279,9 @@
       $('bar').hidden = false;
       renderGrid();
       S.settled = true;
+      return true;
     }
-    return true;
+    return false;
   }
 
   function saveCache(profile, list) {
@@ -302,6 +305,13 @@
       S.loadTimer = setTimeout(function () {
         S.loadTimer = null;
         if (!S.settled && !hadCache) say('مش قادر أوصل للمحل دلوقتي.', true);
+      }, 12000);
+    }
+    if (tries) {
+      stopLoadTimer();
+      S.loadTimer = setTimeout(function () {
+        S.loadTimer = null;
+        if (!S.settled) say('مش قادر أوصل للمحل دلوقتي.', true);
       }, 12000);
     }
 
@@ -336,6 +346,7 @@
       $('grid').hidden = false;
       $('bar').hidden = false;
       renderGrid();
+      openDeepLink();
       $('offline').hidden = navigator.onLine !== false;
     }).catch(function (e) {
       var known = e && (e.message === 'NOSHOP' || e.message === 'NOPROFILE');
@@ -664,13 +675,13 @@
 
     $('qty').textContent = '1';
     var alreadyOpen = S.sheetStack.indexOf('sheetProduct') >= 0;
-    var card = $('sheetProduct').querySelector('.sheetCard');
-    if (card) card.scrollTop = 0;
-    track.scrollLeft = 0;
     paintSimilar(p);
     markRecent(p._id);
     paintRecent();
     show('sheetProduct', noPush || alreadyOpen);
+    var card = $('sheetProduct').querySelector('.sheetCard');
+    if (card) card.scrollTop = 0;
+    track.scrollLeft = 0;
   }
 
   function paintSimilar(p) {
@@ -1029,9 +1040,14 @@
 
   /* (14/17) the page may have been open for hours: read the shop again before writing an order */
   function refreshForSend() {
+    var before = deliveryOf($('cGov').value);
     return getDoc('storefronts/' + S.shop).then(function (prof) {
       if (!prof || prof.on === false) throw new Error('CLOSED');
       S.profile = prof;
+      var after = deliveryOf($('cGov').value);
+      if (before != null && after != null && Number(before) !== Number(after)) {
+        throw new Error('CHANGED:سعر التوصيل اتغير لـ' + after + ' ج.م');
+      }
       return listDocs('storefronts/' + S.shop + '/products');
     }).then(function (rows) {
       S.products = (rows || []).filter(function (p) { return p.active !== false && p.price != null; });
@@ -1045,13 +1061,16 @@
   function send() {
     if (S.sending) return;
     if (!S.cart.length) { flash('السلة فاضية'); return; }
+    if (!validateStep1()) { stepTo(1); return; }
     S.sending = true;
     $('sendOrder').disabled = true;
     $('sendOrder').textContent = 'بنتأكد من المحل…';
     setErr('eSend', '');
     refreshForSend().then(function () {
       S.sending = false;
+      $('sendOrder').disabled = false;
       $('sendOrder').textContent = 'ابعت الطلب';
+      if ($('sheetCheckout').hidden) return;
       doSend();
     }).catch(function (e) {
       S.sending = false;
@@ -1079,8 +1098,8 @@
 
     /* (17) the id is kept with the exact order it belongs to: a reload or a retry after a dropped
        connection writes the same document again; an edited order gets a fresh id. */
-    var sig = JSON.stringify([name, phone, gov, addr, note, S.cart.map(function (l) {
-      return [l.productId, l.size, l.color, l.qty];
+    var sig = JSON.stringify([name, phone, gov, addr, note, d, S.cart.map(function (l) {
+      return [l.productId, l.size, l.color, l.qty, l.price];
     })]);
     var draft = lsJson('fero-draft-' + S.shop, null);
     if (draft && draft.sig === sig) S.orderId = draft.id;
@@ -1114,6 +1133,7 @@
       }
     };
 
+    lsSet('fero-who-' + S.shop, JSON.stringify({ name: name, phone: phone, gov: gov, address: addr }));
     S.sending = true;
     $('sendOrder').disabled = true;
     $('sendOrder').textContent = 'بيبعت…';
