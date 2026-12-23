@@ -454,6 +454,11 @@
     var label = p.name || 'المحل';
     if (/^shop[0-9a-z]{6,}$/i.test(label)) label = 'المحل';
     document.title = label + ' · Fero Shop';
+    /* (636) the look is the owner's setting, written by the app to the storefront document:
+       light (the original page), glass (translucent over a light wash) or dark (dark glass).
+       Anything missing or unknown falls back to the light page, which is the page as it was. */
+    var look = String(p.look || '');
+    document.body.className = (look === 'glass' || look === 'dark') ? 'theme-' + look : 'theme-light';
     $('shopName').textContent = label;
     if (p.note) { $('shopNote').textContent = p.note; $('shopNote').hidden = false; }
     /* (23 Dec) the shop's own logo goes on the navy exactly as it was given: no frame, no

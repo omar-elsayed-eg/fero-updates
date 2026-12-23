@@ -273,3 +273,85 @@ input.bad,select.bad,textarea.bad{border-color:var(--danger);background:#FFF7F6}
 .offline{position:fixed;left:0;right:0;top:0;background:#1B2A41;color:#fff;font-size:14px;
   text-align:center;padding:8px;padding-top:calc(8px + env(safe-area-inset-top));z-index:60}
 body.isOffline #stick{top:34px}
+
+/* ------------------------------------------------------------------ glass, light (23 Dec)
+   Same light page, panels become translucent over a soft wash. Selected from the app's
+   «مظهر صفحة المحل»; the base rules above are untouched, so theme-light is simply "no class". */
+body.theme-glass{
+  --bg:#E9EEF6; --card:rgba(255,255,255,.68); --stroke:rgba(27,42,65,.10);
+  --text:#16233A; --text2:#4A5670; --shadow:0 10px 26px rgba(27,42,65,.10);
+  background:radial-gradient(1100px 560px at 50% -10%, #FFFFFF 0%, #E4EAF4 62%) fixed, #E9EEF6;
+  color:var(--text);
+}
+body.theme-glass header#top{background:rgba(31,78,140,.88);backdrop-filter:blur(14px) saturate(120%);
+  -webkit-backdrop-filter:blur(14px) saturate(120%);border-bottom:1px solid rgba(255,255,255,.18)}
+body.theme-glass #stick{background:rgba(255,255,255,.74);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--stroke)}
+body.theme-glass .card{background:var(--card);border-color:rgba(255,255,255,.85);box-shadow:var(--shadow);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.theme-glass .card .thumb{background:rgba(27,42,65,.05)}
+body.theme-glass .searchWrap input{background:rgba(255,255,255,.78);border-color:var(--stroke)}
+body.theme-glass .cat{background:rgba(255,255,255,.72);border-color:var(--stroke)}
+body.theme-glass .toolBtn{background:rgba(255,255,255,.72);border-color:var(--stroke)}
+body.theme-glass .shopInfo #infoRows{background:var(--card);border-color:rgba(255,255,255,.85);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.theme-glass nav#bar{background:rgba(255,255,255,.82);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);border-top:1px solid var(--stroke)}
+body.theme-glass .sheetCard{background:rgba(255,255,255,.94);backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px)}
+body.theme-glass .cartBtn{background:var(--accent-dark);color:#fff}
+
+/* ------------------------------------------------------------------ dark glass (23 Dec)
+   The app's glass-dark look, as a theme rather than a rewrite: the light rules above stay exactly
+   as they are, and this block only re-points the variables and the handful of surfaces that
+   hardcode a white fill. Turning the theme off is removing one class from <body>.
+
+   Readability first: this is a shop page read in daylight on a cheap phone, so the glass is a
+   translucent panel over a dark ink background (never a blur over a busy photo), body text is
+   white, secondary text is white at 72%, and every price sits on the card, not on the glass edge. */
+body.theme-dark{
+  --bg:#0A0F18; --card:rgba(255,255,255,.065); --stroke:rgba(255,255,255,.14);
+  --text:#F2F6FB; --text2:rgba(255,255,255,.72);
+  --navy:#2F6FB5; --navy-soft:rgba(47,111,181,.22);
+  --accent:#12B39C; --accent-dark:#0B7D6E;
+  --shadow:0 10px 26px rgba(0,0,0,.35);
+  background:radial-gradient(1200px 620px at 50% -12%, #17253C 0%, #0A0F18 62%) fixed, #0A0F18;
+  color:var(--text);
+}
+body.theme-dark #watermark{opacity:.05;filter:invert(1)}
+/* the header keeps the shop's own navy, just as glass over the dark page: his logo is a dark
+   image and a near-black bar would swallow it, which is the one thing the header must not do */
+body.theme-dark header#top{background:rgba(24,58,104,.72);backdrop-filter:blur(14px) saturate(120%);
+  -webkit-backdrop-filter:blur(14px) saturate(120%);border-bottom:1px solid rgba(255,255,255,.12)}
+body.theme-dark #stick{background:rgba(13,20,33,.86);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--stroke)}
+body.theme-dark .govChip{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22)}
+body.theme-dark .searchWrap input{background:rgba(255,255,255,.07);border-color:var(--stroke);color:var(--text)}
+body.theme-dark .searchWrap input::placeholder{color:rgba(255,255,255,.52)}
+body.theme-dark .cat{background:rgba(255,255,255,.07);border-color:var(--stroke);color:var(--text)}
+body.theme-dark .cat.on{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
+body.theme-dark .toolBtn{background:rgba(255,255,255,.07);border-color:var(--stroke);color:var(--text)}
+body.theme-dark .toolBtn.on{background:rgba(18,179,156,.16);border-color:var(--accent);color:#8FE9DC}
+body.theme-dark .toolBtn select{color:#8FE9DC}
+body.theme-dark .card{background:var(--card);border-color:var(--stroke);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.theme-dark .card .thumb{background:rgba(255,255,255,.05)}
+body.theme-dark .card .thumb .ini{color:rgba(255,255,255,.34)}
+body.theme-dark .card .fav{background:rgba(15,23,36,.82);color:#C9D4E4}
+body.theme-dark .card .pr{color:#7FE3D6}
+body.theme-dark .card .op{color:var(--text2)}
+body.theme-dark .card .tag{background:rgba(226,148,20,.20);color:#F5C57A}
+body.theme-dark .sk .skCard{background:linear-gradient(100deg,rgba(255,255,255,.06) 20%,rgba(255,255,255,.13) 40%,rgba(255,255,255,.06) 60%);
+  background-size:200% 100%;border-color:var(--stroke)}
+body.theme-dark .shopInfo #infoRows{background:var(--card);border-color:var(--stroke)}
+body.theme-dark .big{color:#8FE9DC}
+body.theme-dark .linkBtn{color:#8FE9DC}
+body.theme-dark .foot{color:var(--text2)}
+body.theme-dark nav#bar{background:rgba(13,20,33,.92);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);border-top:1px solid var(--stroke)}
+body.theme-dark .cartBtn{background:var(--accent-dark);color:#fff}
+body.theme-dark .badge{background:#fff;color:#0B1220}
+body.theme-dark .sheet{background:rgba(4,8,14,.62)}
+body.theme-dark .sheetCard{background:#111A28;border:1px solid var(--stroke)}
+body.theme-dark .sheetCard .x{background:rgba(255,255,255,.14);color:#DCE6F2;box-shadow:none}
+body.theme-dark .spinner{border-color:rgba(255,255,255,.16);border-top-color:var(--accent)}
