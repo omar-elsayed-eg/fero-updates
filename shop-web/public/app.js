@@ -181,6 +181,7 @@
     c.setAttribute('tabindex', '0');
     c.setAttribute('aria-label', (p.name || 'صنف') + ' — ' + egp(p.price));
     c.addEventListener('keydown', function (e) {
+      if (e.target !== c) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
   }
@@ -384,7 +385,6 @@
       $('grid').hidden = false;
       $('bar').hidden = false;
       renderGrid();
-      S.deepDone = false;          // fresh data: a shared link opens again with the real thing
       openDeepLink();
       $('offline').hidden = navigator.onLine !== false;
     }).catch(function (e) {
@@ -513,6 +513,7 @@
     $('favCount').textContent = n;
     $('favCount').hidden = !n;
     $('favBtn').classList.toggle('on', S.onlyFavs);
+    $('favBtn').setAttribute('aria-pressed', S.onlyFavs ? 'true' : 'false');
   }
 
   function paintFilterCount() {
@@ -855,7 +856,10 @@
   function addToCart() {
     var p = S.current;
     if (!p) return;
-    if (S.cart.length >= 40) { flash('السلة كاملة (٤٠ سطر). كمّل الطلب ده الأول.'); return; }
+    var sameLine = S.cart.filter(function (l) {
+      return l.productId === p._id && l.size === (S.size || '') && l.color === (S.color || '');
+    })[0];
+    if (!sameLine && S.cart.length >= 40) { flash('السلة كاملة (٤٠ سطر). كمّل الطلب ده الأول.'); return; }
     if (p.sizes && p.sizes.length && !S.size) { flash('اختار المقاس الأول'); return; }
     if (p.colors && p.colors.length && !S.color) { flash('اختار اللون الأول'); return; }
     var same = S.cart.filter(function (l) {
@@ -978,7 +982,10 @@
 
   function bad(id, isBad) {
     var e = $(id);
-    if (e) e.classList.toggle('bad', !!isBad);
+    if (!e) return;
+    e.classList.toggle('bad', !!isBad);
+    if (isBad) e.setAttribute('aria-invalid', 'true');
+    else e.removeAttribute('aria-invalid');
   }
 
   function validateStep1() {
@@ -1097,13 +1104,20 @@
       /* only what is in the cart: a slow phone must not download the whole catalogue to send */
       return Promise.all(ids.map(function (id) {
         return getDoc('storefronts/' + S.shop + '/products/' + encodeURIComponent(id))
-          .then(function (p) { if (p && !p._id) p._id = id; return p; })
-          .catch(function () { return null; });
+          .then(function (p) { if (p && !p._id) p._id = id; return p; });
       }));
     }).then(function (rows) {
       var byId = {};
-      (rows || []).forEach(function (p) { if (p) byId[p._id] = p; });
-      S.products = S.products.map(function (p) { return byId[p._id] || p; });
+      (rows || []).forEach(function (p) {
+        if (!p || p.active === false || p.price == null) return;   // gone, hidden or unpriced
+        byId[p._id] = p;
+      });
+      var kept = [];
+      S.products.forEach(function (p) {
+        if (byId[p._id]) kept.push(byId[p._id]);
+        else if (ids.indexOf(p._id) < 0) kept.push(p);             // not in the cart: leave it be
+      });
+      S.products = kept;
       var note = revalidateCart();
       if (note) throw new Error('CHANGED:' + note);
       if (!S.cart.length) throw new Error('CHANGED:السلة فضيت');
@@ -1113,7 +1127,8 @@
   function send() {
     if (S.sending) return;
     if (!S.cart.length) { flash('السلة فاضية'); return; }
-    if (!validateStep1()) { stepTo(1); return; }
+    stepTo(1);
+    if (!validateStep1()) return;
     S.sending = true;
     $('sendOrder').disabled = true;
     $('sendOrder').textContent = 'بنتأكد من المحل…';
@@ -1130,10 +1145,14 @@
       $('sendOrder').textContent = 'ابعت الطلب';
       var m = (e && e.message) || '';
       if (m.indexOf('CLOSED') >= 0) setErr('eSend', 'المحل قفل الصفحة دلوقتي. جرّب بعدها.');
+      else if (deliveryOf($('cGov').value) == null) {
+        fillGovs(); stepTo(1); setErr('eGov', 'المحافظة دي مبقاش فيها توصيل — اختار تانية');
+      }
       else if (!S.cart.length) {
         hide('sheetCheckout');
         paintCart();
-        toast('السلة اتغيرت — راجعها تاني');
+        $('cartNote').textContent = m.slice(8) || 'السلة اتغيرت';
+        $('cartNote').hidden = false;
         show('sheetCart');
       }
       else if (m.indexOf('CHANGED:') === 0) {
@@ -1164,7 +1183,8 @@
       return [l.productId, l.size, l.color, l.qty, l.price];
     })]);
     var draft = S.draft || lsJson('fero-draft-' + S.shop, null);
-    if (draft && draft.sig !== sig && S.unconfirmed && !S.allowNew) {
+    var pending = S.unconfirmed || (draft && draft.pending);
+    if (draft && draft.sig !== sig && pending && !S.allowNew) {
       S.allowNew = true;
       setErr('eSend', 'الطلب اللي فات ممكن يكون وصل المحل والرد ضاع. كلم المحل يتأكد قبل ما تبعت تاني — ولو مش وصل، دوس «ابعت الطلب» تاني.');
       return;
@@ -1172,7 +1192,8 @@
     if (draft && draft.sig === sig) S.orderId = draft.id;
     else {
       S.orderId = newId();
-      S.draft = { id: S.orderId, sig: sig };
+      S.allowNew = false;
+      S.draft = { id: S.orderId, sig: sig, pending: true };
       lsSet('fero-draft-' + S.shop, JSON.stringify(S.draft));
     }
     var body = {
@@ -1221,16 +1242,20 @@
         return l.qty > 0;
       });
       S.orderId = ''; S.draft = null; S.unconfirmed = false; S.allowNew = false;
+      $('cNote').value = '';
       saveCart();
       if ($('sheetCheckout').hidden) show('sheetCheckout');   // the customer may have closed it
       stepTo(3);
     }).catch(function (e) {
       // the id is kept, so "جرّب تاني" cannot leave a second order behind
       var m = (e && e.message) || '';
-      S.unconfirmed = true;
-      if (/ORDER 40[13]/.test(m)) {
-        setErr('eSend', 'الطلب ماوصلش كامل للمحل. كلم المحل على رقمه يأكد قبل ما تبعت تاني.');
+      if (/ORDER 40[03]/.test(m)) {
+        setErr('eSend', 'المحل ماقبلش الطلب. كلم المحل على رقمه.');
+      } else if (/ORDER 40[19]/.test(m)) {
+        S.unconfirmed = true;
+        setErr('eSend', 'ممكن يكون الطلب وصل المحل. كلمه يأكد قبل ما تبعت تاني.');
       } else {
+        S.unconfirmed = true;
         setErr('eSend', 'الطلب مبعتش. اتأكد من النت واضغط «ابعت الطلب» تاني — مش هيتكرر.');
       }
     }).then(function () {
@@ -1335,10 +1360,19 @@
   }
 
   function toast(text) {
+    var host = $('live');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'live';
+      host.setAttribute('role', 'status');
+      host.setAttribute('aria-live', 'polite');
+      document.body.appendChild(host);
+    }
+    host.innerHTML = '';
     var t = document.createElement('div');
     t.className = 'toast';
     t.textContent = text;
-    document.body.appendChild(t);
+    host.appendChild(t);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2200);
   }
 
@@ -1358,6 +1392,7 @@
         buildView();
         $('grid').hidden = false;
         $('state').hidden = true;
+        $('bar').hidden = !S.products.length;
         renderGrid();
       }, 180);
     });
@@ -1379,9 +1414,8 @@
       paintFilterCount();
     });
     on('fClear', 'click', function () {
-      S.sizes = {}; S.colors = {}; S.min = ''; S.max = '';
-      $('fMin').value = ''; $('fMax').value = '';
-      paintFilters(); buildView(); renderGrid();
+      fDraft = { sizes: {}, colors: {}, min: '', max: '' };
+      renderFilterChips();
     });
     on('fMin', 'input', function () { if (fDraft) fDraft.min = $('fMin').value; });
     on('fMax', 'input', function () { if (fDraft) fDraft.max = $('fMax').value; });
@@ -1454,8 +1488,12 @@
 
     window.addEventListener('popstate', function () { closeTop(); });
     window.addEventListener('hashchange', function () { openDeepLink(); });
-    window.addEventListener('online', function () { $('offline').hidden = true; });
-    window.addEventListener('offline', function () { $('offline').hidden = false; });
+    window.addEventListener('online', function () {
+      $('offline').hidden = true; document.body.classList.remove('isOffline');
+    });
+    window.addEventListener('offline', function () {
+      $('offline').hidden = false; document.body.classList.add('isOffline');
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       if (!$('viewer').hidden) { hide('viewer'); return; }
@@ -1476,15 +1514,20 @@
   var fDraft = null;
 
   function paintFilters() {
+    fDraft = { sizes: {}, colors: {}, min: S.min, max: S.max };
+    Object.keys(S.sizes).forEach(function (k) { if (S.sizes[k]) fDraft.sizes[k] = 1; });
+    Object.keys(S.colors).forEach(function (k) { if (S.colors[k]) fDraft.colors[k] = 1; });
+    renderFilterChips();
+  }
+
+  /* the chips are drawn from the draft only, so «امسح» can empty it without rebuilding it */
+  function renderFilterChips() {
+    if (!fDraft) return;
     var sizes = {}, colors = {};
     S.products.forEach(function (p) {
       (p.sizes || []).forEach(function (s) { sizes[s] = 1; });
       (p.colors || []).forEach(function (c) { colors[c] = 1; });
     });
-    fDraft = { sizes: {}, colors: {}, min: S.min, max: S.max };
-    Object.keys(S.sizes).forEach(function (k) { if (S.sizes[k]) fDraft.sizes[k] = 1; });
-    Object.keys(S.colors).forEach(function (k) { if (S.colors[k]) fDraft.colors[k] = 1; });
-
     var sBox = $('fSizes'), cBox = $('fColors');
     sBox.innerHTML = ''; cBox.innerHTML = '';
     Object.keys(sizes).forEach(function (s) {
