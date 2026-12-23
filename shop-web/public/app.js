@@ -381,13 +381,13 @@
       function showEarly(list) {
         if (shownEarly) return;
         shownEarly = true;
+        if (S.products.length) return;            // a saved grid is already on screen: let it stay
         var clean = list.filter(function (p) { return p.active !== false && p.price != null; });
         if (!clean.length) return;
         S.products = clean;
-        S.catalogueLoaded = true; S.netLoaded = true;
-        paintShop(); buildView();
-        if (!S.view.length) return;
+        S.catalogueLoaded = true;                 // netLoaded stays false until the last page
         stopLoadTimer(); S.settled = true;
+        paintShop(); buildView();
         $('skeleton').hidden = true; $('state').hidden = true;
         $('grid').hidden = false; $('bar').hidden = false;
         renderGrid();
@@ -922,8 +922,8 @@
   }
 
   /* (14) the shop may have changed a price or pulled an item since the cart was filled */
-  function revalidateCart() {
-    if (!S.cart.length || !S.netLoaded) return '';
+  function revalidateCart(forced) {
+    if (!S.cart.length || (!S.netLoaded && !forced)) return '';
     var byId = {};
     S.products.forEach(function (p) { byId[p._id] = p; });
     var changed = [], gone = [];
@@ -1157,14 +1157,18 @@
         byId[p._id] = p;
       });
       var kept = [];
+      var seen = {};
       S.products.forEach(function (p) {
-        if (byId[p._id]) kept.push(byId[p._id]);
-        else if (ids.indexOf(p._id) < 0) kept.push(p);             // not in the cart: leave it be
+        if (byId[p._id]) { kept.push(byId[p._id]); seen[p._id] = 1; }
+        else if (ids.indexOf(p._id) < 0) { kept.push(p); seen[p._id] = 1; }   // not in the cart: leave it be
+      });
+      ids.forEach(function (id) {                                  // fetched but not in the local list
+        if (byId[id] && !seen[id]) { kept.push(byId[id]); seen[id] = 1; }
       });
       S.products = kept;
       buildView();
       renderGrid();
-      var note = revalidateCart();
+      var note = revalidateCart(true);
       if (note) throw new Error('CHANGED:' + note);
       if (!S.cart.length) throw new Error('CHANGED:السلة فضيت');
     });
@@ -1364,9 +1368,9 @@
       var firstBtn = el.querySelector('button, input, select, textarea, [tabindex]');
       if (firstBtn) { try { firstBtn.focus({ preventScroll: true }); } catch (e) {} }
     }
+    var swapping = !!backTimer;      // another sheet was closing as this one opened
     if (backTimer) { clearTimeout(backTimer); backTimer = null; }
     if (!noPush) {
-      var swapping = !!backTimer;      // another sheet was closing as this one opened
       S.sheetStack.push(id);
       try {
         if (swapping) history.replaceState({ fero: id }, '');
