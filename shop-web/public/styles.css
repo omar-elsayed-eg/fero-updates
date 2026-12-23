@@ -4,6 +4,7 @@
    Speed is part of the design: no web fonts, no framework, no shadows that cost a repaint on a
    cheap phone, fixed image boxes so nothing jumps while photos arrive. */
 :root{
+  --ink-accent:#1F4E8C;   /* the accent when it is text or a thin line, never a fill */
   --bg:#F3F5F9; --card:#FFFFFF; --stroke:#DCE2EB; --text:#1B2A41; --text2:#606A80;
   --navy:#1F4E8C; --navy-soft:#EAF1FB; --accent:#0F9D8A; --accent-dark:#0B7D6E;
   --danger:#D9382B; --warn:#B26A00;
@@ -135,11 +136,12 @@ nav#bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card)
 
 .sheet{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;background:rgba(16,24,38,.45);
   display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#sheetGov{z-index:22}   /* opened from inside the cart sheet: it must come in front of it */
 .sheetCard{position:relative;background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;
   padding:18px 16px 22px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .sheetCard.tall{max-height:calc(100% - 8px)}
 @media(min-width:620px){.sheet{align-items:center}.sheetCard{border-radius:22px}}
-.sheetCard .x{position:sticky;float:inline-start;top:0;margin-inline-start:auto;margin-bottom:-38px;
+.sheetCard .x{position:sticky;float:left;top:0;margin-inline-start:auto;margin-bottom:-38px;
   width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.92);
   box-shadow:0 1px 4px rgba(27,42,65,.18);font-size:24px;color:var(--text2);cursor:pointer;
   line-height:1;padding:0;z-index:4}
@@ -163,13 +165,13 @@ nav#bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card)
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--stroke);background:#fff;border-radius:999px;padding:9px 16px;font-size:15px;
   cursor:pointer;font-family:inherit;color:var(--text)}
-.chip.on{border-color:var(--navy);background:var(--navy-soft);color:var(--navy);font-weight:800}
+.chip.on{border-color:var(--ink-accent);background:var(--navy-soft);color:var(--ink-accent);font-weight:800}
 
 /* (9) the colour, shown as itself */
 .swatches{display:flex;flex-wrap:wrap;gap:10px}
 .sw{width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--stroke);
   cursor:pointer;position:relative;padding:0}
-.sw.on{box-shadow:0 0 0 2px var(--navy)}
+.sw.on{box-shadow:0 0 0 2px var(--ink-accent)}
 .sw.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:#fff;font-size:15px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 
@@ -212,8 +214,8 @@ input.bad,select.bad,textarea.bad{border-color:var(--danger);background:#FFF7F6}
 .steps li{flex:1;display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:2px solid var(--stroke)}
 .steps li span{width:20px;height:20px;border-radius:50%;background:var(--stroke);color:#fff;
   display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
-.steps li.on{color:var(--navy);border-color:var(--navy);font-weight:700}
-.steps li.on span{background:var(--navy)}
+.steps li.on{color:var(--ink-accent);border-color:var(--ink-accent);font-weight:700}
+.steps li.on span{background:var(--ink-accent)}
 .steps li.done{border-color:var(--accent);color:var(--accent-dark)}
 .steps li.done span{background:var(--accent)}
 
@@ -241,7 +243,7 @@ input.bad,select.bad,textarea.bad{border-color:var(--danger);background:#FFF7F6}
 
 .totals{margin:12px 0}
 .totals>div{display:flex;justify-content:space-between;padding:6px 0}
-.totals .grand{border-top:1px solid var(--stroke);margin-top:6px;padding-top:12px;font-size:20px;font-weight:800;color:var(--navy)}
+.totals .grand{border-top:1px solid var(--stroke);margin-top:6px;padding-top:12px;font-size:20px;font-weight:800;color:var(--ink-accent)}
 .cod{background:#E6F6F3;color:var(--accent-dark);border-radius:12px;padding:10px 12px;font-size:15px;
   font-weight:700;margin:10px 0}
 .tick{width:74px;height:74px;border-radius:50%;background:#E6F6F3;color:var(--accent);font-size:40px;
@@ -249,17 +251,17 @@ input.bad,select.bad,textarea.bad{border-color:var(--danger);background:#FFF7F6}
 .receipt{text-align:start;background:var(--bg);border-radius:14px;padding:14px;margin:8px 0 12px;font-size:15px}
 .receipt .rc-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
 .receipt .rc-row span{color:var(--text2)}
-.receipt .rc-no{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:.5px}
+.receipt .rc-no{font-size:20px;font-weight:800;color:var(--ink-accent);letter-spacing:.5px}
 
 .guide{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
 .guide th,.guide td{border-bottom:1px solid var(--stroke);padding:9px 6px;text-align:center}
 .guide th{color:var(--text2);font-weight:600;font-size:14px}
-.guideNote{background:var(--navy-soft);color:var(--navy);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.guideNote{background:var(--navy-soft);color:var(--ink-accent);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
 
 .govList{max-height:56vh;overflow:auto;margin-top:6px}
 .govItem{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--stroke);
   background:#fff;padding:13px 6px;font-family:inherit;font-size:16px;cursor:pointer;color:var(--text)}
-.govItem b{color:var(--navy)}
+.govItem b{color:var(--ink-accent)}
 .govItem.on{background:var(--navy-soft)}
 
 .policy{font-size:16px;white-space:pre-wrap}
@@ -364,6 +366,24 @@ body.theme-dark .sheet{background:rgba(10,15,24,.66)}
 body.theme-dark .sheetCard{background:#1A2131;border:1px solid #2A3342}
 body.theme-dark .sheetCard .x{background:#2A3342;color:#DCE6F2;box-shadow:none}
 body.theme-dark .spinner{border-color:rgba(255,255,255,.16);border-top-color:var(--accent)}
+/* the dark look was drawn for reading, not for typing: every field was white text on a white
+   box, so the order form and the price filter were invisible. These are the app's dark values. */
+body.theme-dark{--ink-accent:#7FE3D6}
+body.theme-dark input,body.theme-dark select,body.theme-dark textarea{
+  background:#232C3B;border-color:#3A4352;color:#FFFFFF;color-scheme:dark}
+body.theme-dark input::placeholder,body.theme-dark textarea::placeholder{color:#8C97A8}
+body.theme-dark input.bad,body.theme-dark select.bad,body.theme-dark textarea.bad{
+  background:#3A2530;border-color:#E06A5E;color:#FFE8E4}
+body.theme-dark .chip{background:#2A3342;border-color:#3A4352;color:#FFFFFF}
+body.theme-dark .chip.on{background:rgba(15,157,138,.18);border-color:#7FE3D6;color:#7FE3D6}
+body.theme-dark .govItem{background:#1A2131;border-color:#2A3342;color:#FFFFFF}
+body.theme-dark .govItem b{color:#FFFFFF}
+body.theme-dark .govItem.on{background:rgba(15,157,138,.16)}
+body.theme-dark .govItem.on b{color:#7FE3D6}
+body.theme-dark .choice{background:#3A2E12;border-color:#6B531C}
+body.theme-dark .choice p{color:#F3DCB0}
+body.theme-dark .notice{background:#3A2E12;color:#F3DCB0}
+body.theme-dark .infoRow a{color:#DCE6F2}
 
 /* ------------------------------------------------------------------ the drawer (23 Dec)
    The category row and the filter row left the page and became a drawer that comes in from the

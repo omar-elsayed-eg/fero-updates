@@ -458,7 +458,9 @@
        light (the original page), glass (translucent over a light wash) or dark (dark glass).
        Anything missing or unknown falls back to the light page, which is the page as it was. */
     var look = String(p.look || '');
-    document.body.className = (look === 'glass' || look === 'dark') ? 'theme-' + look : 'theme-light';
+    /* classList, not className: the page also carries isOffline while the network is down */
+    document.body.classList.remove('theme-light', 'theme-glass', 'theme-dark');
+    document.body.classList.add((look === 'glass' || look === 'dark') ? 'theme-' + look : 'theme-light');
     // (638) الشكل على html كمان عشان خلفية الصفحة تغطي الشاشة كلها تحت آخر عنصر
     document.documentElement.className = document.body.className;
     $('shopName').textContent = label;
@@ -538,6 +540,8 @@
     paintFavCount();
   }
 
+  var closeDrawer = function () {};      // set in wire(): lets the category chips close the drawer
+
   function paintCats() {
     var seen = {};
     S.products.forEach(function (p) { var c = catOf(p); if (c) seen[c] = (seen[c] || 0) + 1; });
@@ -556,6 +560,7 @@
       b.addEventListener('click', function () {
         S.cat = b.getAttribute('data-cat') || '';
         buildView(); renderGrid(); box.scrollLeft = 0;
+        closeDrawer();
       });
     });
   }
@@ -574,6 +579,7 @@
             (S.min !== '' || S.max !== '' ? 1 : 0);
     $('filterCount').textContent = n;
     $('filterCount').hidden = !n;
+    if ($('filterCountTop')) { $('filterCountTop').textContent = n; $('filterCountTop').hidden = !n; }
   }
 
   /* ---------------- the grid ---------------- */
@@ -1252,7 +1258,9 @@
       return [l.productId, l.size, l.color, l.qty, l.price];
     })]);
     var draft = S.draft || lsJson('fero-draft-' + S.shop, null);
-    if (draft && draft.at && Date.now() - draft.at > 6 * 3600 * 1000) { draft = null; S.draft = null; }
+    /* a draft that may already have reached the shop never expires on its own: dropping it would
+       make the next attempt a brand-new order with no warning at all. */
+    if (draft && draft.at && !draft.pending && Date.now() - draft.at > 6 * 3600 * 1000) { draft = null; S.draft = null; }
     var pending = S.unconfirmed || (draft && draft.pending);
     if (draft && draft.sig !== sig && pending && !S.allowNew) {
       S.allowNew = true;
@@ -1504,7 +1512,9 @@
     });
     on('sortSel', 'change', function () { S.sort = $('sortSel').value; buildView(); renderGrid(); });
 
-    on('filtersBtn', 'click', function () { paintFilters(); show('sheetFilters'); });
+    /* the drawer's own history entry is left alone here: walking back now would close the sheet
+       that is opening in the same click */
+    on('filtersBtn', 'click', function () { drawerClose(true); paintFilters(); show('sheetFilters'); });
     on('fApply', 'click', function () {
       var min = arabicDigits($('fMin').value).trim(), max = arabicDigits($('fMax').value).trim();
       S.min = (min === '' || !isFinite(Number(min))) ? '' : String(Number(min));
@@ -1527,6 +1537,7 @@
     on('fMax', 'input', function () { if (fDraft) fDraft.max = $('fMax').value; });
 
     on('favBtn', 'click', function () {
+      drawerClose();
       S.onlyFavs = !S.onlyFavs;
       buildView();
       if (!S.view.length && S.onlyFavs) {
@@ -1539,23 +1550,31 @@
 
     /* (23 Dec) the drawer: categories and filters in from the right edge. A touch that starts on a
        product card or a gallery strip is that element's own swipe and never opens the drawer. */
+    var drawerShown = false;
+    closeDrawer = function () { drawerClose(); };
     function drawerOpen() {
       var d = $('drawer'), b = $('drawerBack');
-      if (!d) return;
+      if (!d || drawerShown) return;
+      drawerShown = true;
       d.classList.add('open');
       d.setAttribute('aria-hidden', 'false');
       if (b) b.hidden = false;
+      try { history.pushState({ fero: 'drawer' }, ''); } catch (e) {}
     }
-    function drawerClose() {
+    function drawerClose(fromPop) {
       var d = $('drawer'), b = $('drawerBack');
-      if (!d) return;
+      if (!d || !drawerShown) return;
+      drawerShown = false;
       d.classList.remove('open');
       d.setAttribute('aria-hidden', 'true');
       if (b) b.hidden = true;
+      if (!fromPop) {
+        try { if (history.state && history.state.fero === 'drawer') history.back(); } catch (e) {}
+      }
     }
-    on('menuBtn', 'click', drawerOpen);
-    on('drawerX', 'click', drawerClose);
-    on('drawerBack', 'click', drawerClose);
+    on('menuBtn', 'click', function () { drawerOpen(); });
+    on('drawerX', 'click', function () { drawerClose(); });
+    on('drawerBack', 'click', function () { drawerClose(); });
     (function () {
       /* pointer events, not touch events: a phone sends pointerdown/move/up for a finger just as a
          desktop sends them for a mouse, so one handler serves both and the gesture is testable. */
@@ -1651,7 +1670,10 @@
       S.cart = lsJson(cartKey(), []) || [];
       paintCart();
     });
-    window.addEventListener('popstate', function () { closeTop(); });
+    window.addEventListener('popstate', function () {
+      if (drawerShown) { drawerClose(true); return; }
+      closeTop();
+    });
     window.addEventListener('hashchange', function () { openDeepLink(); });
     window.addEventListener('online', function () {
       $('offline').hidden = true; document.body.classList.remove('isOffline');
@@ -1662,6 +1684,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       if (!$('viewer').hidden) { hide('viewer'); return; }
+      if (drawerShown) { drawerClose(); return; }
       if (S.sheetStack.length) hide(S.sheetStack[S.sheetStack.length - 1]);
     });
   }
