@@ -380,11 +380,17 @@
       S.products = (rows || []).filter(function (p) { return p.active !== false && p.price != null; })
         .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
       S.catalogueLoaded = true;
+      S.netLoaded = true;
       saveCache(S.profile, S.products);
       paintShop();
       buildView();
       if (!S.view.length) {
-        say(S.products.length ? 'مفيش حاجة مطابقة للفلتر ده.' : 'المحل لسه محطّش أصناف على الصفحة.', false);
+        if (!S.products.length) { say('المحل لسه محطّش أصناف على الصفحة.', false); return; }
+        $('skeleton').hidden = true;
+        $('state').hidden = true;
+        $('grid').hidden = false;
+        $('bar').hidden = false;
+        renderGrid();
         return;
       }
       stopLoadTimer();
@@ -899,7 +905,7 @@
 
   /* (14) the shop may have changed a price or pulled an item since the cart was filled */
   function revalidateCart() {
-    if (!S.cart.length || !S.catalogueLoaded) return '';
+    if (!S.cart.length || !S.netLoaded) return '';
     var byId = {};
     S.products.forEach(function (p) { byId[p._id] = p; });
     var changed = [], gone = [];
@@ -1154,6 +1160,7 @@
     $('sendOrder').disabled = true;
     $('sendOrder').textContent = 'بنتأكد من المحل…';
     setErr('eSend', '');
+    $('sendChoice').hidden = true;
     refreshForSend().then(function () {
       S.sending = false;
       $('sendOrder').disabled = false;
@@ -1282,7 +1289,8 @@
       if (/ORDER 40[03]/.test(m)) {
         if (wasPending) {
           S.unconfirmed = true;
-          setErr('eSend', 'ممكن يكون الطلب وصل المحل قبل كده. كلمه يأكد قبل ما تبعت تاني.');
+          setErr('eSend', 'ممكن يكون الطلب ده وصل المحل قبل كده.');
+          $('sendChoice').hidden = false;
         } else {
           S.draft = null; S.orderId = '';
           try { localStorage.removeItem('fero-draft-' + S.shop); } catch (e2) {}
@@ -1340,8 +1348,12 @@
     }
     if (backTimer) { clearTimeout(backTimer); backTimer = null; }
     if (!noPush) {
+      var swapping = !!backTimer;      // another sheet was closing as this one opened
       S.sheetStack.push(id);
-      try { history.pushState({ fero: id }, ''); } catch (e) {}
+      try {
+        if (swapping) history.replaceState({ fero: id }, '');
+        else history.pushState({ fero: id }, '');
+      } catch (e) {}
     }
   }
 
@@ -1517,6 +1529,21 @@
     on('toReview', 'click', goReview);
     on('backToEdit', 'click', function () { stepTo(1); });
     on('sendOrder', 'click', send);
+    on('choiceClear', 'click', function () {
+      S.cart = []; S.orderId = ''; S.draft = null; S.unconfirmed = false; S.attemptedBefore = false;
+      try { localStorage.removeItem('fero-draft-' + S.shop); } catch (e) {}
+      saveCart();
+      $('sendChoice').hidden = true;
+      hide('sheetCheckout');
+      toast('اتفضت السلة — الطلب عند المحل');
+    });
+    on('choiceNew', 'click', function () {
+      S.draft = null; S.orderId = ''; S.unconfirmed = false; S.attemptedBefore = false; S.allowNew = true;
+      try { localStorage.removeItem('fero-draft-' + S.shop); } catch (e) {}
+      $('sendChoice').hidden = true;
+      setErr('eSend', '');
+      send();
+    });
     on('policyBtn', 'click', function () {
       var p = S.profile || {};
       var bits = [];
