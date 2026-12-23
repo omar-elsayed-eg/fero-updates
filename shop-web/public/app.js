@@ -185,7 +185,7 @@
   /* a whole word, not a piece of one: «كوت» must not match «كوتون» */
   function hasWord(name, w) {
     var n = norm(w);
-    if (n.indexOf(' ') >= 0) return name.indexOf(n) >= 0;
+    if (/[ -]/.test(n)) return name.indexOf(n) >= 0;
     var words = name.split(/[^\u0621-\u064Aa-z0-9]+/);
     for (var i = 0; i < words.length; i++) {
       var w = words[i].replace(/^(بال|كال|فال|وال|لل|ال)/, '').replace(/(ات|ين|ون)$/, '');
@@ -324,6 +324,8 @@
       if (!profile) throw new Error('NOPROFILE');
       S.profile = profile;
       if (profile.on === false) {
+        S.products = []; S.view = [];
+        try { localStorage.removeItem(cacheKey()); } catch (e) {}
         say('المتجر مقفول دلوقتي. جرّب بعدين.', false);
         return null;
       }
@@ -850,6 +852,12 @@
     S.cart = S.cart.filter(function (l) {
       var p = byId[l.productId];
       if (!p) { gone.push(l.name); return false; }
+      if (l.size && p.sizes && p.sizes.length && p.sizes.map(norm).indexOf(norm(l.size)) < 0) {
+        gone.push(l.name + ' (' + l.size + ')'); return false;
+      }
+      if (l.color && p.colors && p.colors.length && p.colors.map(norm).indexOf(norm(l.color)) < 0) {
+        gone.push(l.name + ' (' + l.color + ')'); return false;
+      }
       if (Number(p.price) !== Number(l.price)) { changed.push(l.name); l.price = Number(p.price); }
       return true;
     });
@@ -1052,6 +1060,9 @@
     }).then(function (rows) {
       S.products = (rows || []).filter(function (p) { return p.active !== false && p.price != null; });
       saveCache(S.profile, S.products);
+      buildView();
+      renderGrid();
+      if (!S.products.length) throw new Error('CHANGED:المحل شال أصنافه من الصفحة');
       var note = revalidateCart();
       if (note) throw new Error('CHANGED:' + note);
       if (!S.cart.length) throw new Error('CHANGED:السلة فضيت');
@@ -1070,7 +1081,7 @@
       S.sending = false;
       $('sendOrder').disabled = false;
       $('sendOrder').textContent = 'ابعت الطلب';
-      if ($('sheetCheckout').hidden) return;
+      if ($('sheetCheckout').hidden || $('step2').hidden) return;
       doSend();
     }).catch(function (e) {
       S.sending = false;
@@ -1078,7 +1089,11 @@
       $('sendOrder').textContent = 'ابعت الطلب';
       var m = (e && e.message) || '';
       if (m.indexOf('CLOSED') >= 0) setErr('eSend', 'المحل قفل الصفحة دلوقتي. جرّب بعدها.');
-      else if (m.indexOf('CHANGED:') === 0) setErr('eSend', m.slice(8) + ' — راجع الطلب تاني.');
+      else if (m.indexOf('CHANGED:') === 0) {
+        if (deliveryOf($('cGov').value) == null) { fillGovs(); stepTo(1); }
+        else goReview();
+        setErr('eSend', m.slice(8) + ' — راجع الطلب تاني.');
+      }
       else setErr('eSend', 'مش قادر أوصل للمحل. اتأكد من النت وجرّب تاني.');
     });
   }
@@ -1101,11 +1116,12 @@
     var sig = JSON.stringify([name, phone, gov, addr, note, d, S.cart.map(function (l) {
       return [l.productId, l.size, l.color, l.qty, l.price];
     })]);
-    var draft = lsJson('fero-draft-' + S.shop, null);
+    var draft = S.draft || lsJson('fero-draft-' + S.shop, null);
     if (draft && draft.sig === sig) S.orderId = draft.id;
     else {
       S.orderId = newId();
-      lsSet('fero-draft-' + S.shop, JSON.stringify({ id: S.orderId, sig: sig }));
+      S.draft = { id: S.orderId, sig: sig };
+      lsSet('fero-draft-' + S.shop, JSON.stringify(S.draft));
     }
     var body = {
       fields: {
@@ -1144,7 +1160,15 @@
       paintReceipt(id, sub, d, gov);
       lsSet('fero-who-' + S.shop, JSON.stringify({ name: name, phone: phone, gov: gov, address: addr }));
       try { localStorage.removeItem('fero-draft-' + S.shop); } catch (e) {}
-      S.cart = []; S.orderId = '';
+      var sent = {};
+      S.cart.forEach(function (l) { sent[l.productId + '|' + l.size + '|' + l.color] = l.qty; });
+      S.cart = S.cart.filter(function (l) {
+        var k = l.productId + '|' + l.size + '|' + l.color;
+        if (!(k in sent)) return true;              // added while the order was in flight
+        l.qty -= sent[k];
+        return l.qty > 0;
+      });
+      S.orderId = ''; S.draft = null;
       saveCart();
       if ($('sheetCheckout').hidden) show('sheetCheckout');   // the customer may have closed it
       stepTo(3);
@@ -1222,8 +1246,9 @@
     if (!m) return false;
     var id;
     try { id = decodeURIComponent(m[1]); } catch (e) { return true; }
+    if (S.deepDone) return true;
     var p = S.products.filter(function (x) { return x._id === id; })[0];
-    if (p) { openProduct(p); return true; }
+    if (p) { S.deepDone = true; openProduct(p); return true; }
     return false;
   }
 
