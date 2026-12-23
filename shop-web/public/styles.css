@@ -31,23 +31,28 @@ h3{font-size:17px;font-weight:700;margin:18px 0 8px}
   background:url("/logo.png") center 38% / min(58vw,340px) no-repeat;opacity:.055}
 header#top,main,#shopInfo,.foot,nav#bar{position:relative;z-index:1}
 
-header#top{position:relative;z-index:5;background:var(--card);border-bottom:1px solid var(--stroke)}
+/* the header is the shop's own navy, like the app: the Fero mark sits on it in its own colour,
+   with no plate, no frame and no box around it */
+header#top{position:relative;z-index:5;background:var(--navy);border-bottom:0}
+header#top .brand h1{color:#fff}
+header#top .brand p{color:rgba(255,255,255,.78)}
 /* only search, categories and the filters row stay on screen: the brand and the delivery chip
    scroll away so a small phone keeps its product area */
 #stick{position:sticky;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--stroke)}
 .brand{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;max-width:760px;margin:0 auto}
-.brand .mark{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:#fff;
-  border:1px solid var(--stroke);object-fit:contain;padding:3px}
+.brand .mark{flex:0 0 auto;width:46px;height:46px;object-fit:contain;
+  background:none;border:0;border-radius:0;padding:0;
+  filter:brightness(0) invert(1)}   /* the same mark, in the app's white on navy */
 .brand .names{flex:1 1 auto;min-width:0}
 .brand h1{font-size:24px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brand img#logo{width:52px;height:52px;border-radius:14px;object-fit:cover;border:1px solid var(--stroke)}
+.brand img#logo{width:52px;height:52px;border-radius:12px;object-fit:contain;border:0;background:none}
 .brand p{margin:2px 0 0;font-size:14px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* (13) the delivery answer, one tap from the top */
 .govChip{display:flex;align-items:center;gap:8px;margin:0 auto 8px;max-width:728px;width:calc(100% - 32px);
-  background:var(--navy-soft);border:1px solid #CFE0F7;color:var(--navy);border-radius:12px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:12px;
   padding:9px 12px;font-family:inherit;font-size:15px;cursor:pointer;text-align:start}
-.govChip .govLbl{color:var(--text2)}
+.govChip .govLbl{color:rgba(255,255,255,.8)}
 .govChip b{font-weight:800}
 .govChip .govPrice{margin-inline-start:auto;font-weight:800}
 
