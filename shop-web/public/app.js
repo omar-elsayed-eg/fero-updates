@@ -239,12 +239,10 @@
   /* ---------------- the page ---------------- */
 
   function slugFromPath() {
-    var p = (location.pathname || '/').replace(/^\/+|\/+$/g, '');
-    if (!p) {
-      var q = new URLSearchParams(location.search).get('shop');
-      return q ? q.replace(/^\/+|\/+$/g, '') : '';
-    }
-    return p;
+    // ?shop= wins when it is there: it is the form the page is proved with before it goes live
+    var q = new URLSearchParams(location.search).get('shop');
+    if (q) return q.replace(/^\/+|\/+$/g, '');
+    return (location.pathname || '/').replace(/^\/+|\/+$/g, '');
   }
 
   /* (19) every state of the page says what it is: nothing spins without a reason */
