@@ -459,6 +459,8 @@
        Anything missing or unknown falls back to the light page, which is the page as it was. */
     var look = String(p.look || '');
     document.body.className = (look === 'glass' || look === 'dark') ? 'theme-' + look : 'theme-light';
+    // (638) الشكل على html كمان عشان خلفية الصفحة تغطي الشاشة كلها تحت آخر عنصر
+    document.documentElement.className = document.body.className;
     $('shopName').textContent = label;
     if (p.note) { $('shopNote').textContent = p.note; $('shopNote').hidden = false; }
     /* (23 Dec) the shop's own logo goes on the navy exactly as it was given: no frame, no

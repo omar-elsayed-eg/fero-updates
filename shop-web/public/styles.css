@@ -12,6 +12,10 @@
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+/* (638) الشكل بيتحط على body، فـhtml كان بيفضل فاتح: تحت آخر عنصر في الصفحة كان بيبان شريط
+   أبيض في الزجاجي الغامق. الشكل بقى على html كمان، والخلفية بتغطي الشاشة كلها. */
+html.theme-dark{background:#141A27}
+html.theme-glass{background:#E9EEF7}
 body{
   font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
   font-size:17px; line-height:1.6; -webkit-text-size-adjust:100%;
@@ -85,7 +89,9 @@ main{max-width:760px;margin:0 auto;padding:16px}
 
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid.single{grid-template-columns:minmax(0,320px);justify-content:center}
-@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* (638) التلات أعمدة كانت بتسيب خانة فاضية لما الأصناف اتنين، والصف كله كان بيتزحزح لنص
+   الصفحة. لغاية 900px الاتنين عمود زي تليفونه، وفوق كده تلاتة. */
+@media(min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .card{background:var(--card);border:1px solid var(--stroke);border-radius:var(--r);overflow:hidden;
   display:flex;flex-direction:column;cursor:pointer}
 .card .thumb{position:relative;aspect-ratio:1/1;background:#EEF1F6;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -185,6 +191,9 @@ nav#bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card)
 .similar{margin-top:18px;border-top:1px solid var(--stroke);padding-top:6px}
 .simRow{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .simRow .card{flex:0 0 132px;width:132px}
+/* (638) كارت واحد في صف «شوفته قريب» كان بيبان كأنه جزء من الشبكة: في التليفون بقى بنص العرض
+   زي كروت الشبكة بالظبط. */
+@media(max-width:899px){.simRow .card{flex:0 0 calc(50% - 5px);width:calc(50% - 5px)}}
 .simRow .card .nm{font-size:14px;min-height:38px}
 .simRow .card .pr{font-size:15px}
 
