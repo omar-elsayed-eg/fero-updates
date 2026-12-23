@@ -89,3 +89,17 @@ cd public && python3 -m http.server 8099
 
 `storefront.rules.txt` هو البلوك اللي بيتحط في `firestore.rules` قبل آخر `match /{document=**}`.
 `firestore-candidate.rules` هو الملف الكامل بعد الدمج. القواعد منشورة على dokkan-store-7165f.
+
+## The asset version rule (23 Dec)
+
+`index.html` loads `/styles.css`, `/app.js` and `/gov.js` with a `?v=N` suffix. That suffix is the
+only thing that tells a phone the file changed: Cloudflare and the browser cache them by URL, so a
+returning visitor keeps the old file until the number moves.
+
+**Every change to `styles.css`, `app.js` or `gov.js` must bump `N` in all three tags in
+`index.html`.** No exceptions. A deploy that changes a stylesheet without bumping N looks live on
+the server and is invisible on his phone - that is exactly what happened to the header logo change
+on 23 Dec (v=4 stayed v=4 and his Chrome kept the old CSS).
+
+After deploying, check the live file says the new number:
+`curl -s https://fero-shop-app.web.app/ | grep -o 'styles.css?v=[0-9]*'`
