@@ -5,10 +5,10 @@
   "size_bytes": 22516443,
   "sha256": "647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5",
   "notes": "616: مبنية من الأول بالكامل — نصوص وعناوين 606، تحويل الطلب لفاتورة، وكارت الدايلوج رجع 9% زي 604. نزّلها وجرّب.",
-  "dev_version_code": 663,
-  "dev_version_name": "0.19.7",
-  "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/663/fero-dev-663.apk",
-  "dev_sha256": "5749595e15e149131d22422402f91c18e9d989a0e063c62906f4e2461e5e12bc",
-  "dev_size_bytes": 21612261,
-  "dev_notes": "663: شاشة «طلبات الصفحة» بقت تعرض ٢٥ طلب في المرة وزرار «حمّل المزيد» وسطر «بيعرض ٢٥ من ١١٤٧»، ولو القراية فشلت بتقول «مش قادر أقرا الطلبات» بدل «مفيش طلبات»."
+  "dev_version_code": 664,
+  "dev_version_name": "0.19.8",
+  "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/664/fero-dev-664.apk",
+  "dev_sha256": "364e452d42b568c048abec4e59a7945b91676c4d3cf2ea411080705c65e43ed9",
+  "dev_size_bytes": 22714085,
+  "dev_notes": "664: إصلاح 663 اللي كان ناقص فيه جزء من الكود ومش بيفتح. ومعاه pagination شاشة الطلبات (٢٥ + حمّل المزيد + بيعرض X من Y) و«مش قادر أقرا الطلبات» بدل «مفيش طلبات»."
 }
