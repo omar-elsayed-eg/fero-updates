@@ -1,14 +1,14 @@
 {
- "version_code": 558,
- "version_name": "0.18.3",
- "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/558/fero-customers-558.apk",
- "size_bytes": 22516443,
- "sha256": "647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5",
- "notes": "616: مبنية من الأول بالكامل — نصوص وعناوين 606، تحويل الطلب لفاتورة، وكارت الدايلوج رجع 9% زي 604. نزّلها وجرّب.",
- "dev_version_code": 650,
- "dev_version_name": "0.18.94",
- "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/650/fero-dev-650.apk",
- "dev_sha256": "ac8f91d1844f4e614d342a3440588dbb36b0f6f56b7df34583a4ae284495ee43",
- "dev_size_bytes": 22709989,
- "dev_notes": "650: حالات الطلب بقت ستة (جديد، اتأكد، بيتجهز، اتشحن، اتسلّم، مرتجع) - زرار واحد بيودي للمرحلة اللي بعدها، والإلغاء قبل الشحن، والتسليم اللي فشل بيسجل سببه. وشاشة الطلبات بتحدّث نفسها"
+  "version_code": 558,
+  "version_name": "0.18.3",
+  "apk_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/558/fero-customers-558.apk",
+  "size_bytes": 22516443,
+  "sha256": "647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5",
+  "notes": "616: مبنية من الأول بالكامل — نصوص وعناوين 606، تحويل الطلب لفاتورة، وكارت الدايلوج رجع 9% زي 604. نزّلها وجرّب.",
+  "dev_version_code": 663,
+  "dev_version_name": "0.19.7",
+  "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/663/fero-dev-663.apk",
+  "dev_sha256": "5749595e15e149131d22422402f91c18e9d989a0e063c62906f4e2461e5e12bc",
+  "dev_size_bytes": 21612261,
+  "dev_notes": "663: شاشة «طلبات الصفحة» بقت تعرض ٢٥ طلب في المرة وزرار «حمّل المزيد» وسطر «بيعرض ٢٥ من ١١٤٧»، ولو القراية فشلت بتقول «مش قادر أقرا الطلبات» بدل «مفيش طلبات»."
 }
