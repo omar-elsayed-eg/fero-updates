@@ -5,10 +5,10 @@
   "size_bytes": 22516443,
   "sha256": "647f38f7534ce92f2a8a99a20eb1f2dd437e665001b473172f271e11a127e2f5",
   "notes": "616: مبنية من الأول بالكامل — نصوص وعناوين 606، تحويل الطلب لفاتورة، وكارت الدايلوج رجع 9% زي 604. نزّلها وجرّب.",
-  "dev_version_code": 666,
+  "dev_version_code": 667,
   "dev_version_name": "0.19.9",
-  "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/666/fero-dev-666.apk",
-  "dev_sha256": "1afa3f8c2c2dcbb20cfbc0ac39b111734b76dd5bf6fa6d249b8aef3b3b73dde5",
-  "dev_size_bytes": 22718181,
-  "dev_notes": "666: شاشة «طلبات الصفحة» مابقتش تجمّد التطبيق — الخصم رجع على خيط الخلفية، ومهلة ٥ ثواني تقول «مش قادر أقرا» بدل ما تعلّق، والعدد بيحسب لوحده."
+  "dev_url": "https://github.com/omar-elsayed-eg/fero-updates/releases/download/667/fero-dev-667.apk",
+  "dev_sha256": "6dc910697058f70d3f101449bbe603fd66da0aa1341a0f102fb164b801f74c71",
+  "dev_size_bytes": 22722277,
+  "dev_notes": "667: ShopLogoActivity كان ناقص من كل النسخ (حتى ٦٦٢) وبيوقع التطبيق لما تدوس على زرار اللوجو — اتحل. ومسح سجل الأخطاء بقى يمسح الملفات كلها، والسجل بيتكتب ويتflush قبل ما العملية تقع."
 }
